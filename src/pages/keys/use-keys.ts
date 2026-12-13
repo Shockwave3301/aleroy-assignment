@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { listKeys } from "@/api/keys";
 import type { ApiKey } from "@/api/types";
 import { errorMessage } from "@/lib/error-messages";
@@ -11,15 +11,23 @@ export type KeysState =
 export function useKeys(search: string) {
   const [state, setState] = useState<KeysState>({ status: "loading" });
   const [reloadCount, setReloadCount] = useState(0);
+  // Shared with "Load more", so a new search or reload aborts its page too.
+  const listController = useRef(new AbortController());
 
   useEffect(() => {
-    listKeys({ search })
+    const controller = new AbortController();
+    listController.current = controller;
+    // An abort while reading the body resolves with `null` (`request()`), so check `aborted`, not only rejections.
+    listKeys({ search }, controller.signal)
       .then((page) => {
+        if (controller.signal.aborted) return;
         setState({ status: "ready", items: page.items, nextCursor: page.next_cursor, loadingMore: false });
       })
       .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
         setState({ status: "error", message: errorMessage(error) });
       });
+    return () => controller.abort();
   }, [search, reloadCount]);
 
   const reload = useCallback(() => {
@@ -29,16 +37,18 @@ export function useKeys(search: string) {
 
   const loadMore = useCallback(async () => {
     if (state.status !== "ready" || !state.nextCursor || state.loadingMore) return;
+    const { signal } = listController.current;
     setState({ ...state, loadingMore: true });
     try {
-      const page = await listKeys({ search, cursor: state.nextCursor });
-      setState({
-        status: "ready",
-        items: [...state.items, ...page.items],
-        nextCursor: page.next_cursor,
-        loadingMore: false,
-      });
+      const page = await listKeys({ search, cursor: state.nextCursor }, signal);
+      if (signal.aborted) return;
+      setState((current) =>
+        current.status === "ready"
+          ? { ...current, items: [...current.items, ...page.items], nextCursor: page.next_cursor, loadingMore: false }
+          : current,
+      );
     } catch (error) {
+      if (signal.aborted) return;
       setState({ status: "error", message: errorMessage(error) });
     }
   }, [search, state]);

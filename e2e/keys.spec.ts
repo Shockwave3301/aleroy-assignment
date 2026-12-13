@@ -69,6 +69,40 @@ test.describe("API keys", () => {
     await expect(page.getByRole("cell", { name: "ingest-eu-11", exact: true })).toBeVisible();
   });
 
+  test("keeps the newest search result when an older response arrives last", async ({ page }) => {
+    let releaseOldResponse = () => {};
+    const oldResponseReleased = new Promise<void>((resolve) => {
+      releaseOldResponse = resolve;
+    });
+    let markOldResponseDone = () => {};
+    const oldResponseDone = new Promise<void>((resolve) => {
+      markOldResponseDone = resolve;
+    });
+
+    // Holds the response for "ingest-eu-1" until the result for "ingest-eu-11" is on screen.
+    await page.route(
+      (url) => url.pathname === "/api/v1/keys" && url.searchParams.get("search") === "ingest-eu-1",
+      async (route) => {
+        const response = await route.fetch();
+        await oldResponseReleased;
+        // Fails when the app has already aborted this request.
+        await route.fulfill({ response }).catch(() => undefined);
+        markOldResponseDone();
+      },
+    );
+
+    await page.goto("/keys");
+    await expect(keyRows(page)).toHaveCount(10);
+    await page.getByRole("searchbox", { name: "Search keys" }).pressSequentially("ingest-eu-11", { delay: 40 });
+    await expect(keyRows(page)).toHaveCount(1);
+
+    releaseOldResponse();
+    await oldResponseDone;
+
+    await expect(keyRows(page)).toHaveCount(1);
+    await expect(page.getByRole("cell", { name: "ingest-eu-11", exact: true })).toBeVisible();
+  });
+
   test("tells the user when nothing matches", async ({ page }) => {
     await page.goto("/keys");
     await expect(keyRows(page)).toHaveCount(10);

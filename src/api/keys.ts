@@ -1,12 +1,15 @@
 import { request } from "@/api/client";
 import type { ApiKey, ApiKeyList, ApiKeyWithSecret } from "@/api/types";
 
-export function listKeys(params: { search?: string; cursor?: string | null }): Promise<ApiKeyList> {
+export function listKeys(
+  params: { search?: string; cursor?: string | null },
+  signal?: AbortSignal,
+): Promise<ApiKeyList> {
   const query = new URLSearchParams();
   if (params.search) query.set("search", params.search);
   if (params.cursor) query.set("cursor", params.cursor);
   const suffix = query.size > 0 ? `?${query}` : "";
-  return request<ApiKeyList>(`/v1/keys${suffix}`);
+  return request<ApiKeyList>(`/v1/keys${suffix}`, { signal });
 }
 
 /**
