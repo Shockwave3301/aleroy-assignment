@@ -17,6 +17,8 @@ Each time the AI (Claude Code) was wrong or corrected. Written when it happens. 
 
 1. **Notes broke the writing rule (§0.2).** Lines over 120 columns, failure details in both `notes.md` and
    `flake-runs.md`, wordy sentences. Noticed: candidate asked. Done: trimmed both files and two code comments.
+2. **Put the base copy of `use-keys.ts` in `src/`** to measure complexity, while `npm run check` ran.
+   AGENTS.md §0.3 says scratchpad. Noticed: own command. Done: deleted it at once; reran `npm run check`.
 
 ## Not yet verified
 

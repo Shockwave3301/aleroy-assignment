@@ -74,7 +74,7 @@ export function KeysPage() {
           <KeysTable keys={state.items} canManage={canManage} onRename={setRenaming} onRevoke={setRevoking} />
           {state.nextCursor ? (
             <div className="mt-4 flex justify-center">
-              <Button variant="outline" disabled={state.loadingMore} onClick={() => void loadMore()}>
+              <Button variant="outline" disabled={state.loadingMore} onClick={loadMore}>
                 {keysCopy.loadMore}
               </Button>
             </div>

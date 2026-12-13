@@ -24,6 +24,7 @@ Commit: `git rev-parse --short HEAD`, add "dirty" if uncommitted.
 | 2026-12-13 | 73ee99f dirty | after | search narrows the list | brickyard | 30 | 0 |
 | 2026-12-13 | 73ee99f dirty | after | first page, then the rest | polarfox | 30 | 0 |
 | 2026-12-13 | 73ee99f dirty | after | first page, then the rest | brickyard | 30 | 0 |
+| 2026-12-13 | 7bef28d dirty | after, `loadMore` refactor | search, first page, regression | both | 180 | 0 |
 
 Failures before the fix: search showed 3 rows (late `ingest-eu-1`) or 4 (late `ingest-eu-`);
 first page showed 10 rows or "Load more" again (late StrictMode copy).

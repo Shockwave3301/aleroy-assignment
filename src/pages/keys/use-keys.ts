@@ -35,22 +35,23 @@ export function useKeys(search: string) {
     setReloadCount((count) => count + 1);
   }, []);
 
-  const loadMore = useCallback(async () => {
+  const loadMore = useCallback(() => {
     if (state.status !== "ready" || !state.nextCursor || state.loadingMore) return;
     const { signal } = listController.current;
     setState({ ...state, loadingMore: true });
-    try {
-      const page = await listKeys({ search, cursor: state.nextCursor }, signal);
-      if (signal.aborted) return;
-      setState((current) =>
-        current.status === "ready"
-          ? { ...current, items: [...current.items, ...page.items], nextCursor: page.next_cursor, loadingMore: false }
-          : current,
-      );
-    } catch (error) {
-      if (signal.aborted) return;
-      setState({ status: "error", message: errorMessage(error) });
-    }
+    listKeys({ search, cursor: state.nextCursor }, signal)
+      .then((page) => {
+        if (signal.aborted) return;
+        setState((current) =>
+          current.status === "ready"
+            ? { ...current, items: [...current.items, ...page.items], nextCursor: page.next_cursor, loadingMore: false }
+            : current,
+        );
+      })
+      .catch((error: unknown) => {
+        if (signal.aborted) return;
+        setState({ status: "error", message: errorMessage(error) });
+      });
   }, [search, state]);
 
   /** Puts a changed key back into the list without loading the list again. */
