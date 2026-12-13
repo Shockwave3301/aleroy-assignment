@@ -17,6 +17,12 @@ export type KeysState =
       loadMoreError: string | null;
     };
 
+/** Appends a page, minus keys already shown: a key created meanwhile shifts the API's pages, so a row can repeat. */
+export function appendNewKeys(shown: ApiKey[], page: ApiKey[]): ApiKey[] {
+  const shownIds = new Set(shown.map((key) => key.id));
+  return [...shown, ...page.filter((key) => !shownIds.has(key.id))];
+}
+
 export function useKeys(search: string) {
   const [state, setState] = useState<KeysState>({ status: "loading" });
   const [reloadCount, setReloadCount] = useState(0);
@@ -61,7 +67,12 @@ export function useKeys(search: string) {
         if (signal.aborted) return;
         setState((current) =>
           current.status === "ready"
-            ? { ...current, items: [...current.items, ...page.items], nextCursor: page.next_cursor, loadingMore: false }
+            ? {
+                ...current,
+                items: appendNewKeys(current.items, page.items),
+                nextCursor: page.next_cursor,
+                loadingMore: false,
+              }
             : current,
         );
       })

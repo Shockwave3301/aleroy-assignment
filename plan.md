@@ -114,6 +114,9 @@ After the tickets. Ask before starting each. One commit + test each; one line in
 - [x] **Load more during a pending search mixes two searches** (`use-keys.ts`). `loadMore` sends the new search
       with the old search's cursor (`?search=key-&cursor=20`). Seen with 30 keys: key-01…10 + key-21…30;
       key-11…20 never shown. Keep the search in the ready state; Load more only when it matches.
+- [x] **Duplicate row after someone else creates a key** (`use-keys.ts`). The cursor is an offset (mock), so page 2
+      repeats the last row of page 1 (`mobile-app-production` twice, React duplicate-key error) and the new key
+      is missing. Skip rows already in the list. Backend question 8.
 
 ### P2 · Rough edges
 

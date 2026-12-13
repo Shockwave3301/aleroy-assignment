@@ -81,6 +81,10 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
   cursor: page 1 of the new search, then rows 21–30; rows 11–20 never showed. Now the ready state keeps its search,
   and Load more runs only when it matches the search box. Found: a second AI review pass; confirmed in `loadMore`.
   Checked: e2e with 30 keys holds both responses in the bad order; the list ends in the right order.
+- **Duplicate row after someone else created a key** (`use-keys.ts`). The mock's cursor is an offset, so a key created
+  between two pages moved `mobile-app-production` onto page 2 as well: shown twice, React duplicate-key error.
+  Now Load more skips keys already in the list (`appendNewKeys`). The new key shows after a reload (backend question 8).
+  Found: a second AI review pass; confirmed in the mock's cursor. Checked: unit tests; e2e creates a key between pages.
 
 ---
 
@@ -134,6 +138,10 @@ Reported, not fixed: the backend is another team's. Each: what the frontend does
    What does the real API answer? If `validation_failed`, the console would show "Check the highlighted fields."
    - Now: the search field stops at 40 characters, so the console never sends more.
    - Then: no frontend change.
+8. GET `/v1/keys`: the mock's `next_cursor` is an offset. A key created between two pages shifts the list:
+   page 2 repeats the last row of page 1, and the new key is on no page. Is the real cursor stable?
+   - Now: Load more skips keys already in the list. The new key shows after a reload.
+   - Then, stable cursor (e.g. last `created_at` + `id`): no frontend change.
 
 ## Questions for product
 

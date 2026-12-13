@@ -45,6 +45,22 @@ test.describe("API keys", () => {
     await expect(page.getByRole("button", { name: "Load more" })).toBeHidden();
   });
 
+  test("Load more shows each key once after someone else creates a key", async ({ page, request }) => {
+    await page.goto("/keys");
+    await expect(keyRows(page)).toHaveCount(10);
+
+    // Another member creates a key: every later row moves down one place.
+    const response = await request.post("/api/v1/keys", {
+      headers: { "idempotency-key": crypto.randomUUID() },
+      data: { name: "reporting-job" },
+    });
+    expect(response.ok()).toBe(true);
+    await page.getByRole("button", { name: "Load more" }).click();
+
+    await expect(keyRows(page)).toHaveCount(14);
+    await expect(page.getByRole("cell", { name: "mobile-app-production", exact: true })).toHaveCount(1);
+  });
+
   test("keeps the loaded rows when Load more fails", async ({ page }) => {
     await page.route(
       (url) => url.pathname === "/api/v1/keys" && url.searchParams.has("cursor"),
