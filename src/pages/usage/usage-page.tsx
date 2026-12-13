@@ -51,7 +51,7 @@ export function UsagePage() {
               {usage.data.items.map((row) => (
                 <tr key={`${row.date}-${row.model}`}>
                   <Td className="whitespace-nowrap">{formatDate(`${row.date}T00:00:00Z`)}</Td>
-                  <Td className="font-mono text-xs">{row.model}</Td>
+                  <Td className="whitespace-nowrap font-mono text-xs">{row.model}</Td>
                   <Td className="text-right tabular-nums">{numberFormat.format(row.requests)}</Td>
                   <Td className="text-right tabular-nums">{numberFormat.format(row.input_tokens)}</Td>
                   <Td className="text-right tabular-nums">{numberFormat.format(row.output_tokens)}</Td>
