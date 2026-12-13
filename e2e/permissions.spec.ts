@@ -23,7 +23,7 @@ test.describe("permissions on API keys", () => {
     await page.goto("/keys");
 
     await expect(page.getByRole("banner").getByText(user.roleLabel, { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Rename ci-runner" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Edit ci-runner" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Revoke ci-runner" })).toBeVisible();
 
     await page.getByRole("button", { name: "Create key" }).click();

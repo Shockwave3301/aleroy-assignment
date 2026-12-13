@@ -39,7 +39,7 @@ test.describe("API keys", () => {
 
   test("renames a key", async ({ page }) => {
     await page.goto("/keys");
-    await page.getByRole("button", { name: "Rename ci-runner" }).click();
+    await page.getByRole("button", { name: "Edit ci-runner" }).click();
 
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Name").fill("ci-runner-linux");
