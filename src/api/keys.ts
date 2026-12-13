@@ -1,5 +1,5 @@
 import { request } from "@/api/client";
-import type { ApiKey, ApiKeyList, ApiKeyWithSecret } from "@/api/types";
+import type { ApiKey, ApiKeyList, ApiKeyWithSecret, UpdateKeyRequest } from "@/api/types";
 
 export function listKeys(
   params: { search?: string; cursor?: string | null },
@@ -24,8 +24,9 @@ export function createKey(name: string, idempotencyKey: string): Promise<ApiKeyW
   });
 }
 
-export function renameKey(id: string, name: string): Promise<ApiKey> {
-  return request<ApiKey>(`/v1/keys/${encodeURIComponent(id)}`, { method: "PATCH", body: { name } });
+/** Send only the fields that changed: the contract rejects an empty body. */
+export function updateKey(id: string, changes: UpdateKeyRequest): Promise<ApiKey> {
+  return request<ApiKey>(`/v1/keys/${encodeURIComponent(id)}`, { method: "PATCH", body: changes });
 }
 
 export function revokeKey(id: string): Promise<ApiKey> {

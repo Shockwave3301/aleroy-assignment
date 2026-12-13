@@ -10,5 +10,7 @@ export const brickyard: BrandPack = {
   features: {
     // Brickyard invoices its customers offline.
     billing: false,
+    // Brickyard has not enabled spend limits yet; the API answers `feature_not_enabled`.
+    spendLimits: false,
   },
 };

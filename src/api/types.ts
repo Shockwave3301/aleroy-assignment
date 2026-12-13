@@ -30,6 +30,13 @@ export interface ApiKey {
   created_at: string;
   last_used_at: string | null;
   created_by: UserRef;
+  monthly_limit_nano: string | null;
+  spent_this_month_nano: string;
+}
+
+export interface UpdateKeyRequest {
+  name?: string;
+  monthly_limit_nano?: string | null;
 }
 
 export interface ApiKeyWithSecret extends ApiKey {

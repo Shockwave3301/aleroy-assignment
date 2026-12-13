@@ -24,7 +24,7 @@ export function ErrorState({ message, retryLabel, onRetry }: { message: string; 
   );
 }
 
-export function FormError({ id, message }: { id?: string; message: string | null }) {
+export function FormError({ id, message }: { id?: string; message?: string | null }) {
   if (!message) return null;
   return (
     <p id={id} role="alert" className="text-sm text-destructive">

@@ -13,5 +13,7 @@ export interface BrandPack {
   /** Parts of the console this provider has switched on. */
   features: {
     billing: boolean;
+    /** Monthly spend limit per API key. */
+    spendLimits: boolean;
   };
 }

@@ -1,21 +1,24 @@
 import type { ApiKey } from "@/api/types";
+import { brand } from "@/brands";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, Td, Th } from "@/components/ui/table";
 import { formatDate } from "@/lib/dates";
+import { formatNanoUsd } from "@/lib/money";
 import { keysCopy } from "./keys.copy";
 
 interface KeysTableProps {
   keys: ApiKey[];
-  canRename: boolean;
+  canEdit: boolean;
   canRevoke: boolean;
-  onRename: (key: ApiKey) => void;
+  onEdit: (key: ApiKey) => void;
   onRevoke: (key: ApiKey) => void;
 }
 
-export function KeysTable({ keys, canRename, canRevoke, onRename, onRevoke }: KeysTableProps) {
+export function KeysTable({ keys, canEdit, canRevoke, onEdit, onRevoke }: KeysTableProps) {
   const { columns } = keysCopy;
-  const showActions = canRename || canRevoke;
+  const showActions = canEdit || canRevoke;
+  const showSpend = brand.features.spendLimits;
 
   return (
     <Table>
@@ -26,6 +29,12 @@ export function KeysTable({ keys, canRename, canRevoke, onRename, onRevoke }: Ke
           <Th>{columns.createdBy}</Th>
           <Th>{columns.created}</Th>
           <Th>{columns.lastUsed}</Th>
+          {showSpend ? (
+            <>
+              <Th className="text-right">{columns.spent}</Th>
+              <Th className="text-right">{columns.limit}</Th>
+            </>
+          ) : null}
           <Th>{columns.status}</Th>
           {showActions ? <Th className="text-right">{columns.actions}</Th> : null}
         </tr>
@@ -40,6 +49,7 @@ export function KeysTable({ keys, canRename, canRevoke, onRename, onRevoke }: Ke
             <Td className="whitespace-nowrap">
               {key.last_used_at ? formatDate(key.last_used_at) : keysCopy.neverUsed}
             </Td>
+            {showSpend ? <SpendCells apiKey={key} /> : null}
             <Td>
               <Badge tone={key.status === "active" ? "success" : "neutral"}>{keysCopy.status[key.status]}</Badge>
             </Td>
@@ -48,9 +58,9 @@ export function KeysTable({ keys, canRename, canRevoke, onRename, onRevoke }: Ke
                 {key.status === "active" ? (
                   <KeyActions
                     apiKey={key}
-                    canRename={canRename}
+                    canEdit={canEdit}
                     canRevoke={canRevoke}
-                    onRename={onRename}
+                    onEdit={onEdit}
                     onRevoke={onRevoke}
                   />
                 ) : null}
@@ -63,25 +73,36 @@ export function KeysTable({ keys, canRename, canRevoke, onRename, onRevoke }: Ke
   );
 }
 
+function SpendCells({ apiKey }: { apiKey: ApiKey }) {
+  return (
+    <>
+      <Td className="whitespace-nowrap text-right tabular-nums">{formatNanoUsd(apiKey.spent_this_month_nano)}</Td>
+      <Td className="whitespace-nowrap text-right tabular-nums">
+        {apiKey.monthly_limit_nano ? formatNanoUsd(apiKey.monthly_limit_nano) : keysCopy.noLimit}
+      </Td>
+    </>
+  );
+}
+
 interface KeyActionsProps {
   apiKey: ApiKey;
-  canRename: boolean;
+  canEdit: boolean;
   canRevoke: boolean;
-  onRename: (key: ApiKey) => void;
+  onEdit: (key: ApiKey) => void;
   onRevoke: (key: ApiKey) => void;
 }
 
-function KeyActions({ apiKey, canRename, canRevoke, onRename, onRevoke }: KeyActionsProps) {
+function KeyActions({ apiKey, canEdit, canRevoke, onEdit, onRevoke }: KeyActionsProps) {
   return (
     <>
-      {canRename ? (
+      {canEdit ? (
         <Button
           variant="ghost"
           size="sm"
-          aria-label={keysCopy.renameLabel(apiKey.name)}
-          onClick={() => onRename(apiKey)}
+          aria-label={keysCopy.editLabel(apiKey.name)}
+          onClick={() => onEdit(apiKey)}
         >
-          {keysCopy.rename}
+          {keysCopy.edit}
         </Button>
       ) : null}
       {canRevoke ? (

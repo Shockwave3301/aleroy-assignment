@@ -9,5 +9,6 @@ export const polarfox: BrandPack = {
   Logo: PolarfoxLogo,
   features: {
     billing: true,
+    spendLimits: true,
   },
 };
