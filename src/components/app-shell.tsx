@@ -35,7 +35,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="border-b border-border bg-sidebar md:w-60 md:shrink-0 md:border-b-0 md:border-r">
         <div className="flex items-center gap-2 px-4 py-4">
           <brand.Logo className="size-6 text-brand-mark" />
-          <span className="truncate text-sm font-semibold">{brand.consoleName}</span>
+          <span className="text-sm font-semibold leading-tight text-balance">{brand.consoleName}</span>
         </div>
         <nav aria-label={shellCopy.navLabel} className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:pb-4">
           {listNavItems(session.permissions).map(({ to, label, Icon }) => (
