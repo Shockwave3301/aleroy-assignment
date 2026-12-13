@@ -3,8 +3,17 @@ import { useCallback, useEffect, useState } from "react";
 type Theme = "light" | "dark";
 const STORAGE_KEY = "theme";
 
+// Blocked site storage throws on any access, as in `getDemoUserId`. The theme then follows the system.
+function readStoredTheme(): string | null {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 function initialTheme(): Theme {
-  const stored = window.localStorage.getItem(STORAGE_KEY);
+  const stored = readStoredTheme();
   if (stored === "light" || stored === "dark") return stored;
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
@@ -19,7 +28,11 @@ export function useTheme(): { theme: Theme; toggle: () => void } {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
-    window.localStorage.setItem(STORAGE_KEY, theme);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      // Blocked site storage: the choice lasts until the page reloads.
+    }
   }, [theme]);
 
   const toggle = useCallback(() => setTheme((value) => (value === "dark" ? "light" : "dark")), []);

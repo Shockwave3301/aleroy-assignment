@@ -117,6 +117,8 @@ After the tickets. Ask before starting each. One commit + test each; one line in
 - [x] **Duplicate row after someone else creates a key** (`use-keys.ts`). The cursor is an offset (mock), so page 2
       repeats the last row of page 1 (`mobile-app-production` twice, React duplicate-key error) and the new key
       is missing. Skip rows already in the list. Backend question 8.
+- [x] **Blank page when site storage is blocked** (`use-theme.ts`). `initialTheme()` reads `localStorage` without
+      `try`; with cookies blocked it throws before the first render. `getDemoUserId()` already catches it.
 
 ### P2 · Rough edges
 

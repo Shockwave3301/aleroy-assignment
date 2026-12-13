@@ -25,6 +25,14 @@ Each time the AI (Claude Code) was wrong or corrected. Written when it happens. 
 1. **Plan said `git mv` for the dialog rename.** AGENTS.md §0.4 doesn't allow it.
    Noticed: own check before running it. Done: new file plus `rm` of the old one.
 
+## 2026-12-14 · Backlog bugs
+
+1. **DEV-103 fix missed a race.** While a new search loaded, `loadMore` sent it with the old list's cursor.
+   Noticed: a second AI review pass. Done: backlog fix "Load more only for the search on screen".
+2. **Moved a storage read before the first render without a `try`.** The theme fix calls `initialTheme()` in
+   `main.tsx`. With site storage blocked it throws there: blank page from the start, not after the session loads.
+   Noticed: a second AI review pass. Done: backlog fix "Blank page when site storage is blocked".
+
 ## Not yet verified
 
 Move to an entry above if wrong; delete once confirmed.

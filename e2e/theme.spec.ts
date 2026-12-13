@@ -9,4 +9,20 @@ test.describe("theme", () => {
     await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
     await expect(page.locator("html")).toContainClass("dark");
   });
+
+  test("the console works when site storage is blocked", async ({ page }) => {
+    // What a browser does when the user blocks cookies and site data.
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          throw new DOMException("The operation is insecure.", "SecurityError");
+        },
+      });
+    });
+    await page.goto("/keys");
+    await expect(page.getByRole("heading", { level: 1, name: "API keys" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Switch to dark theme" }).click();
+    await expect(page.locator("html")).toContainClass("dark");
+  });
 });

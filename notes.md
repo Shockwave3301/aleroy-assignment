@@ -85,6 +85,11 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
   between two pages moved `mobile-app-production` onto page 2 as well: shown twice, React duplicate-key error.
   Now Load more skips keys already in the list (`appendNewKeys`). The new key shows after a reload (backend question 8).
   Found: a second AI review pass; confirmed in the mock's cursor. Checked: unit tests; e2e creates a key between pages.
+- **Blank page when site storage was blocked** (`use-theme.ts`). With cookies and site data blocked, any `localStorage`
+  access throws. `initialTheme()` read it unguarded before the first render, and the effect wrote it: blank page.
+  Now both are caught; the theme follows the system and a toggle lasts until reload.
+  Found: a second AI review pass. Blank after the session loaded; the theme fix above made it blank from the start.
+  Checked: e2e makes `localStorage` throw: the keys page loads and the theme toggles.
 
 ---
 
@@ -107,6 +112,7 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 | 2026-12-14 | Theme: set in `main.tsx`, not an inline script in `index.html` | reuses `initialTheme()` and its checks. Left: the blank page before the JS runs is still light | candidate |
 | 2026-12-14 | Dialogs: no closing while a request runs | a closed Create dialog loses the secret; a sent request can't be cancelled. Cost: a stalled request keeps the dialog open until the browser gives up (reload works) | candidate |
 | 2026-12-14 | Load more does nothing while a newer search loads | the old cursor can't page the new search; the new results come with their own Load more | candidate |
+| 2026-12-14 | Blocked storage: `try` in `use-theme.ts`, like `getDemoUserId` | smallest change. Other option: one storage helper in `src/lib` for theme and demo user | candidate |
 
 ## Questions for backend
 
