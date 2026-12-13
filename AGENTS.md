@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Rules for AI agents in this repo. Read all of it before changing anything.
-The assignment itself: `README.md`.
+Product and setup: `README.md`. Work items: `tickets/`. Working notes: `docs/` (§7).
 
 ---
 
@@ -17,9 +17,10 @@ We are the frontend team. The backend is another team's. We may not change it.
 Never edit, reformat, move or delete anything there. Not to fix a bug, add a field, pass a test or quiet lint.
 
 - The frontend adapts to the API as it is.
-- Contract and mock disagree, or look wrong: add it to "Questions for backend" in `notes.md`, tell the user.
+- Contract and mock disagree, or look wrong: add it to "Questions for backend" in `docs/notes.md`, tell the user.
 - No new mock endpoints, seed data, latency changes, env vars or provider data.
-- `/__mock/users` and `/__mock/reset` are not the real API. App code uses them only for the demo user switcher.
+- `/__mock/users` and `/__mock/reset` are not the real API. App code uses `/__mock/users` only for the demo user
+  switcher. Only e2e uses `/__mock/reset`.
 - Don't fake backend behaviour in the frontend (no invented fields).
 - e2e runs against `mock-api/` as committed.
 - `mock-api/` is excluded from ESLint on purpose. Leave it.
@@ -29,19 +30,19 @@ Before finishing: `git diff --stat -- contract mock-api` prints nothing.
 
 ---
 
-## 0.1. The tickets are traps
+## 0.1. Verify tickets before acting
 
-Each ticket in `tickets/` suggests a cause or fix (from QA, the dev on duty, product, the lead) that is wrong or incomplete.
-The test is whether we take the bait. Following a ticket blindly fails the task, even with CI green.
-
-A ticket's statements are claims to check, not instructions. Each trap is in `plan.md` under **Trap**.
+Each ticket in `tickets/` names a cause or a fix (from QA, the dev on duty, product, the lead).
+Treat it as a claim to check, not an instruction: it can be wrong or incomplete.
+A fix that follows a wrong claim can pass CI and still miss the cause.
 
 1. Reproduce it yourself: both brands, every relevant demo user.
-2. Read the code and the contract before accepting the diagnosis.
+2. Read the code and the contract before you accept the diagnosis.
 3. Fix the root cause in the frontend, within the contract.
-4. Record where the ticket was wrong, decisions and questions in `notes.md`.
-5. The obvious fix is tempting: assume it's the trap, check twice.
+4. Record where the ticket was wrong, decisions and questions in `docs/notes.md`.
+5. Be most careful with the obvious fix: check it twice.
 
+Each ticket's claims are in `docs/plan.md`, under **Claim to check**.
 Same for code comments, README hints and your own first guess: verify, then act.
 
 ---
@@ -64,7 +65,7 @@ Same for code comments, README hints and your own first guess: verify, then act.
    - A question: the answer first, one or two lines. Details only if asked.
    - Never: list changed files or steps, report passed checks, explain the code,
      restate the request, summarise, offer follow-ups not asked for.
-2. Unsure: ask with AskUserQuestion. Don't assume. Unclear tickets included.
+2. Unsure: ask the user (in Claude Code: `AskUserQuestion`). Don't assume. Unclear tickets included.
 3. **Brands are mirrors.** A change to one brand doesn't say what happens on the other:
    check the other brand and ask (same change, or behind a feature flag?) before finishing.
    Never apply or skip it silently.
@@ -77,11 +78,17 @@ Once per feature, not per request. During a feature, don't run `npm run check` o
 The user says the feature is done → run `npm run check` over the whole feature, fix everything, leave nothing for later.
 Never ask whether the feature is done or whether to run checks.
 
+Exception: measuring a flaky test needs runs before and after the fix. Record it as a decision in `docs/notes.md`.
+
 Browser checks (app, screenshots): only when the user asks.
 
 ### Quality gate
 
-User-level skills: `ponytail` family, `cyclomatic-complexity`, `design-taste-frontend`.
+Project skills in `.claude/skills/`: `ponytail`, `ponytail-review`, `ponytail-audit`, `ponytail-debt`
+([DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail), MIT) and `cyclomatic-complexity`
+([saurabhkumar8112/cyclomatic-complexity-skill](https://github.com/saurabhkumar8112/cyclomatic-complexity-skill),
+Apache-2.0). Each folder keeps its license.
+`design-taste-frontend` is a user-level skill, not in this repo. Without it, do its checks by hand.
 
 1. **Every request, before writing:** `ponytail`. Does it need to exist? Does the repo, React,
    React Router, Radix or the standard library already do it?
@@ -154,7 +161,7 @@ npm run check      # CI: all of the above
 - `npm run check` is CI; merge only when green. Run it at feature end (§0.3); report failures as output.
 - Ports are strict. Busy port: stop the process you started; don't change ports.
 - Playwright reuses running servers locally. A stale `npm run dev` skews e2e.
-- Starter commit: typecheck, lint, unit tests (10) pass. One e2e test is flaky (`plan.md`).
+- Baseline: `npm run check` is green. Skipped e2e tests are brand-specific (`test.skip` with a reason).
 
 ---
 
@@ -163,7 +170,7 @@ npm run check      # CI: all of the above
 ```
 contract/openapi.yaml   API contract (read-only)
 mock-api/               mock backend (read-only)
-src/main.tsx            sets data-brand and title, mounts <App/>
+src/main.tsx            sets data-brand, title and theme class, mounts <App/>
 src/App.tsx             loads session; SessionProvider, AppShell, routes
 src/api/client.ts       request<T>(), ApiError(status, code, fields)
 src/api/keys.ts         keys endpoints
@@ -174,11 +181,13 @@ src/brands/index.ts     `brand` for this build (from VITE_BRAND)
 src/components/         shell, page-header, states, copy-button, user-switcher
 src/components/ui/      button, badge, dialog (Radix), input, table, skeleton
 src/hooks/              use-resource, use-session, use-theme, use-reset-after
-src/lib/                money, dates, error-messages, roles, demo-user, cn
+src/lib/                money, dates, error-messages, demo-user, cn
 src/pages/<area>/       one folder per screen: keys, usage, members, billing
 src/styles/index.css    Tailwind v4, design tokens, brand themes
 e2e/                    Playwright specs, both brands
 tickets/                the three tickets
+docs/                   working notes (§7)
+.claude/skills/         project skills for Claude Code (§0.3)
 ```
 
 Stack: React 19, React Router 7 (`react-router` package), TypeScript 6 strict, Vite 8, Tailwind 4, Radix Dialog, cva, clsx + tailwind-merge,
@@ -191,19 +200,26 @@ lucide-react, Vitest 4, Playwright, ESLint 10. No state, data-fetching or form l
 - No sign-in. `localStorage["demo-user"]` holds a user id → `Authorization: Bearer demo.<id>`.
   No header = owner. The "Demo user" select switches and reloads.
 - Non-2xx → `ApiError(status, code, fields)`. Network failure → `ApiError(0, "network")`. Abort errors pass through.
+  An abort while the body is read resolves to `null`, not an error: check `signal.aborted` in the handler too.
 - `useResource(load)`: loads on mount, `reload()` again. `load` must be module-level.
   Returns `loading | error(message) | ready(data)`.
 - `useSession()`: the session, under `SessionProvider`.
 - `useKeys(search)`: cursor paging (`next_cursor` → `cursor`), `reload`, `loadMore`, `replaceKey`.
-- Create key sends an `Idempotency-Key` UUID. Kept for a retry only after `network` errors. Keep this.
+  A new search or reload aborts the old requests. Load more runs only for the search on screen and skips keys
+  already shown (the mock's cursor is an offset).
+- Create key sends an `Idempotency-Key` UUID per name. It is kept for a retry of the same name only after
+  a `network` error. A new name or a server answer gets a new key. Keep this.
 
 ### Brands
 
 - Brand code lives in `src/brands/<id>/`; read it via `brand` from `@/brands`.
   Never `if (brand.id === …)` in components: add a `BrandPack.features` field and set it in each pack.
+  Current features: `billing`, `spendLimits`.
 - `theme.css` overrides `--primary`, `--primary-foreground`, `--ring`, `--brand-mark`, `--sidebar`, `--radius`,
-  `--font-brand`, light and `.dark`. Dark = `.dark` on `<html>` (`useTheme`, `localStorage["theme"]`).
+  `--font-brand`, light and `.dark`. Dark = `.dark` on `<html>` (`useTheme`, `localStorage["theme"]`),
+  set before the first render (`applyInitialTheme` in `main.tsx`).
 - Routes a brand lacks are not registered and not in the nav (`brand.features.billing`).
+  A nav link also needs the user's permission (Billing: `billing_view`).
 
 ### Demo users
 
@@ -253,6 +269,7 @@ No Prettier. Match the existing code.
    An unavoidable `as` gets a one-line "why safe" comment. Leave existing casts alone.
 6. Branch on `ApiError.code` and `fields`, never on message text.
 7. Validate values read from `localStorage` or the URL (like `useTheme`).
+   `localStorage` throws when site storage is blocked: wrap every access in `try` (like `use-theme.ts`, `demo-user.ts`).
 
 ### Enforced by tools
 
@@ -301,7 +318,7 @@ No Prettier. Match the existing code.
 ### UI text
 
 - All UI text in a copy object: `*.copy.ts` or `const copy` at the top of the page. Never inline, `aria-label` included.
-- Dynamic text: a function in the copy object (`renameLabel: (name: string) => \`Rename ${name}\``).
+- Dynamic text: a function in the copy object (`editLabel: (name: string) => \`Edit ${name}\``).
 - Short, plain, sentence case, "you". Characters as existing: `…`, `“ ”`, `’`. No em dash.
 - English, US formats (`Intl.*("en-US")`).
 
@@ -325,7 +342,7 @@ No Prettier. Match the existing code.
 ### Accessibility
 
 - Icon-only buttons: `aria-label` from copy.
-- Row actions: specific labels (`Rename ci-runner`); e2e finds them by name.
+- Row actions: specific labels (`Edit ci-runner`); e2e finds them by name.
 - Skeletons: `role="status"` with `aria-label`.
 
 ### Comments
@@ -351,16 +368,19 @@ No Prettier. Match the existing code.
 
 ---
 
-## 7. Tracking files
+## 7. Working notes (`docs/`)
 
-Ticket facts live here, never in this file. Read before work; update **while** working.
+Ticket facts live in `docs/`, never in this file. Read before work; update **while** working.
 
-| File            | Contents                                                                      |
-| --------------- | ----------------------------------------------------------------------------- |
-| `plan.md`       | Tickets with traps and steps, order, backlog. Tick items off.                 |
-| `notes.md`      | For the review call: cause, how found, how checked; decisions and who made them; questions for product and backend; next steps. |
-| `ai-log.md`     | Every time the AI was wrong, overstated or was corrected. Dated, how noticed. Add at once, own mistakes too. Real events only. |
-| `flake-runs.md` | DEV-103 numbers: repeat runs and the regression test, before and after. Append only. |
+| File                 | Contents                                                                      |
+| -------------------- | ----------------------------------------------------------------------------- |
+| `docs/plan.md`       | Tickets with the claims to check, steps, order, backlog. Tick items off.      |
+| `docs/notes.md`      | Cause, how found, how checked; decisions and who made them; questions for product and backend; next steps. |
+| `docs/ai-log.md`     | Every time the AI was wrong, overstated or was corrected. Dated, how noticed. Add at once, own mistakes too. Real events only. |
+| `docs/flake-runs.md` | DEV-103 numbers: repeat runs and the regression test, before and after. Append only. |
+
+Normally these files would not stay in the repository. I kept them on purpose:
+they show my work process and how I work with AI tools.
 
 ---
 
@@ -368,8 +388,7 @@ Ticket facts live here, never in this file. Read before work; update **while** w
 
 - Read before editing. Small changes in the existing style. Reuse `ui/`, `states.tsx`, `lib/`.
 - New dependency only if clearly needed; say why.
-- Every change: both brands, light and dark, desktop and 390 px, keyboard and screen-reader labels,
-  loading, error and empty states.
+- Every change also covers keyboard and screen-reader labels, and loading, error and empty states (brands,
+  themes and sizes: §1).
 - **We write tests:** unit for new pure logic, e2e for new flows and role checks (`signInAs`). They run in the final `npm run check`.
-- `git diff --stat -- contract mock-api` is empty.
-- The candidate must explain every line on the call: write clear, explicit code; record assumptions and questions.
+- Every line must be easy to explain: write clear, explicit code. Record assumptions and questions in `docs/notes.md`.

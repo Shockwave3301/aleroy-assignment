@@ -57,7 +57,7 @@ test.describe("spend limits", () => {
 
   test("a user the API refuses a limit to can still rename", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "polarfox", POLARFOX_ONLY);
-    // Admin has `keys_update`, but the API lets only owners change a limit (see notes.md, backend questions).
+    // Admin has `keys_update`, but the API lets only owners change a limit (see docs/notes.md, backend questions).
     await signInAs(page, "u_adam");
     await page.goto("/keys");
     await page.getByRole("button", { name: "Edit ci-runner" }).click();
