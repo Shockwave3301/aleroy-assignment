@@ -59,12 +59,28 @@ test.describe("permissions on API keys", () => {
 });
 
 test.describe("permissions on billing", () => {
-  test("a user without billing_view gets no billing data", async ({ page }, testInfo) => {
+  test("a user without billing_view sees no Billing link and gets no billing data", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "brickyard", "Brickyard has no Billing page");
     await signInAs(page, USERS.polarfox.full.id);
-    await page.goto("/billing");
+    await page.goto("/keys");
 
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await expect(nav.getByRole("link", { name: "Usage" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Billing" })).toHaveCount(0);
+
+    await page.goto("/billing");
     await expect(page.getByText("You don't have access to billing")).toBeVisible();
     await expect(page.getByText("Credit balance")).toHaveCount(0);
+  });
+
+  test("billing_view shows no Billing where the brand has none", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === "polarfox", "Polarfox has a Billing page");
+    await signInAs(page, "u_arlo");
+    await page.goto("/billing");
+
+    await expect(page).toHaveURL(/\/keys$/);
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await expect(nav.getByRole("link", { name: "Usage" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Billing" })).toHaveCount(0);
   });
 });

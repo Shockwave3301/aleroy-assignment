@@ -1,6 +1,7 @@
 import { ChartColumnIcon, CreditCardIcon, KeyRoundIcon, MoonIcon, SunIcon, UsersIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { NavLink } from "react-router";
+import type { Permissions } from "@/api/types";
 import { brand } from "@/brands";
 import { shellCopy } from "@/components/app-shell.copy";
 import { Badge } from "@/components/ui/badge";
@@ -10,12 +11,20 @@ import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 import { cn } from "@/lib/cn";
 
-const NAV = [
-  { to: "/keys", label: shellCopy.nav.keys, Icon: KeyRoundIcon, enabled: true },
-  { to: "/usage", label: shellCopy.nav.usage, Icon: ChartColumnIcon, enabled: true },
-  { to: "/members", label: shellCopy.nav.members, Icon: UsersIcon, enabled: true },
-  { to: "/billing", label: shellCopy.nav.billing, Icon: CreditCardIcon, enabled: brand.features.billing },
-];
+/** Brand features decide which pages exist; permissions decide which of them this user sees. */
+function listNavItems(permissions: Permissions) {
+  return [
+    { to: "/keys", label: shellCopy.nav.keys, Icon: KeyRoundIcon, enabled: true },
+    { to: "/usage", label: shellCopy.nav.usage, Icon: ChartColumnIcon, enabled: true },
+    { to: "/members", label: shellCopy.nav.members, Icon: UsersIcon, enabled: true },
+    {
+      to: "/billing",
+      label: shellCopy.nav.billing,
+      Icon: CreditCardIcon,
+      enabled: brand.features.billing && permissions.billing_view,
+    },
+  ].filter((item) => item.enabled);
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const session = useSession();
@@ -29,7 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="truncate text-sm font-semibold">{brand.consoleName}</span>
         </div>
         <nav aria-label={shellCopy.navLabel} className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:pb-4">
-          {NAV.filter((item) => item.enabled).map(({ to, label, Icon }) => (
+          {listNavItems(session.permissions).map(({ to, label, Icon }) => (
             <NavLink
               key={to}
               to={to}
