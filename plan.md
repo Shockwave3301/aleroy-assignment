@@ -72,28 +72,24 @@ The contract has a monthly limit only (`monthly_limit_nano`, `spent_this_month_n
 The mock: only owners may change a limit, an undocumented 422 `limit_below_spend`,
 `feature_not_enabled` on Brickyard. Build what the contract supports; ask about the rest.
 
-**Ask first (AskUserQuestion); record answers in `notes.md` → Decisions:**
-- Monthly only, raise "daily" with product? (Proposed: yes.)
-- Who sees the field: `keys_update` holders, with clear text for `forbidden`? (Proposed: yes.)
-- Brickyard: hide all, or still show "spent this month"? (Proposed: hide all.)
-- Keep "Rename" as the button and title (e2e uses "Rename ci-runner"), or "Edit"?
+**Asked (answers in `notes.md` → Decisions):** monthly only; field for every `keys_update` holder;
+Brickyard hides all; "Edit" on both brands.
 
 **Steps:**
-- [ ] Types: `ApiKey.monthly_limit_nano: string | null`, `ApiKey.spent_this_month_nano: string`.
-- [ ] `renameKey` → `updateKey(id, { name?, monthly_limit_nano? })`. Send changed fields only;
-      nothing changed = no request.
-- [ ] Brand flag `features.spendLimits`: Polarfox `true`, Brickyard `false`.
-- [ ] `parseUsdToNano(input)` in `money.ts`: strings and BigInt, no `parseFloat`, max 2 decimals.
-      Unit tests: `"500"`, `"0.5"`, `"1.005"` (bad), `" 12.30 "`, `"1,000"` (decide), huge, `""`.
-- [ ] Dialog: "Monthly spend limit (USD)" field, prefilled. Empty = remove (`null`).
-      Check whole cents, 1.00–100,000.00. Field errors like the name field.
-- [ ] Error text: reasons `invalid_format`, `too_small`, `too_large` (field-specific;
-      `too_long` text says "40 characters"), codes `feature_not_enabled`, `limit_below_spend`. Unit tests.
-- [ ] Table: spent and limit, `text-right tabular-nums`, "No limit" for `null`. Check 390 px.
-- [ ] After save: `replaceKey` with the returned key.
-- [ ] e2e Polarfox: set, show, remove; below spend → error (`data-team-notebooks`: spent $310, limit $500).
-      Brickyard: no field, no column.
-- [ ] Light/dark, both brands, 390 px.
+- [x] Types: `ApiKey.monthly_limit_nano: string | null`, `ApiKey.spent_this_month_nano: string`, `UpdateKeyRequest`.
+- [x] `renameKey` → `updateKey(id, changes)`. Send changed fields only; nothing changed = no request.
+- [x] Brand flag `features.spendLimits`: Polarfox `true`, Brickyard `false`.
+- [x] `parseUsdToNano(input)` in `money.ts`: regex + BigInt, max 2 decimals, accepts `$` and `1,000`. Unit tests.
+- [x] Dialog → `edit-key-dialog.tsx`: "Monthly spend limit" field, prefilled with `formatNanoUsd`. Empty = `null`.
+      Client checks format only; range errors come from the server (`too_small`, `too_large`).
+- [x] Error text: reasons `invalid_format`, `too_small`, `too_large`; codes `feature_not_enabled`, `limit_below_spend`.
+      `limit_below_spend` and `forbidden` (limit sent) show under the limit field. Unit tests.
+- [x] Table: "Spent this month", "Monthly limit", `text-right tabular-nums`, "No limit" for `null`.
+- [x] After save: `replaceKey` with the returned key (already wired).
+- [x] e2e `spend-limits.spec.ts`: set, remove, format and below-spend errors, Admin refused but can rename;
+      Brickyard: no field, no column. "Rename ci-runner" → "Edit ci-runner" in two specs. Runs in the final check.
+- [x] Final checks: ponytail-review, complexity (`EditKeyDialog` 11 → 5), `npm run check` green.
+- [x] Light/dark, both brands, 1440 and 390 px: browser check passed.
 
 ---
 
@@ -121,6 +117,7 @@ After the tickets. Ask before starting each. One commit + test each; one line in
 - [ ] "Load more" has no busy label.
 - [ ] Old results stay during a search, no hint.
 - [ ] `ui/dialog.tsx`: "Close" inline in code; close icon lacks `aria-hidden`.
+- [ ] `ui/dialog.tsx`: overlay `bg-foreground/40` lightens the page in dark mode (seen in the DEV-102 browser check).
 - [ ] `idempotency_key_required` has no text.
 - [ ] Unknown `demo-user` id → 401 forever. Clear it on `unauthenticated`.
 - [ ] Search is not in the URL.

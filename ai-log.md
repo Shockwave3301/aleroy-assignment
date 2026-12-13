@@ -20,9 +20,13 @@ Each time the AI (Claude Code) was wrong or corrected. Written when it happens. 
 2. **Put the base copy of `use-keys.ts` in `src/`** to measure complexity, while `npm run check` ran.
    AGENTS.md §0.3 says scratchpad. Noticed: own command. Done: deleted it at once; reran `npm run check`.
 
+## 2026-12-13 · DEV-102
+
+1. **Plan said `git mv` for the dialog rename.** AGENTS.md §0.4 doesn't allow it.
+   Noticed: own check before running it. Done: new file plus `rm` of the old one.
+
 ## Not yet verified
 
 Move to an entry above if wrong; delete once confirmed.
 
 - Tailwind v4 `hover:` applies only on hover devices. Not checked in the built CSS.
-- Mock answers `forbidden` when Admin sets a limit. Read in code, not seen in the app.

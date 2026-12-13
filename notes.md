@@ -36,9 +36,21 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 
 ## DEV-102 · Spend limit per key
 
-- What we built:
+- What we built (Polarfox; flag `features.spendLimits`, off on Brickyard):
+  - "Edit key" dialog (was "Rename"): name and "Monthly spend limit". Empty = no limit. Hint shows this month's spend.
+  - Keys table: "Spent this month" and "Monthly limit" ("No limit" for `null`).
+  - PATCH sends changed fields only; nothing changed = no request (contract: `minProperties: 1`).
 - Where the ticket was wrong:
-- How checked:
+  - "Per day or per month": the contract has a monthly limit only.
+  - "The API is ready": `types.ts` lacked the fields; the mock differs from the contract (backend questions 1–3).
+- How found: contract `UpdateKeyRequest`, `ApiKey`; mock `PATCH /v1/keys/{id}`.
+  The mock checks limit rights whenever `monthly_limit_nano` is in the body, even unchanged.
+  Sending it on every save would break renames for Polarfox Admin and on Brickyard. Hence changed fields only.
+- How checked: unit tests for `parseUsdToNano` and the new error texts; `e2e/spend-limits.spec.ts`
+  (set, remove, format and below-spend errors, Admin refused but can rename, Brickyard hidden).
+  `npm run check` green: 17 unit tests; e2e 34 passed, 6 skipped by brand.
+  Browser (2026-12-14): both brands, light and dark, 1440 and 390 px. Table scrolls sideways on phones;
+  dialog fits; field errors readable in both themes; Brickyard has no columns and no limit field.
 
 ## Fixes outside the tickets
 
@@ -55,17 +67,34 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 | 2026-12-13 | DEV-103: run `keys.spec.ts` during the ticket (exception to AGENTS.md §0.3) | "before" numbers need the unfixed code | candidate |
 | 2026-12-13 | DEV-103: no debounce | aborting fixes correctness; debounce only saves requests | candidate |
 | 2026-12-13 | DEV-101: gate on `permissions` only, no brand flag | contract forbids role ids; behaviour comes from the session | candidate |
+| 2026-12-13 | DEV-102: monthly limit only; "daily" asked of product | contract has `monthly_limit_nano` only | candidate |
+| 2026-12-13 | DEV-102: limit field for every `keys_update` holder; `forbidden` under the field | contract: `keys_update` covers limits | candidate |
+| 2026-12-13 | DEV-102: Brickyard hides field and columns | ticket: Polarfox only | candidate |
+| 2026-12-13 | DEV-102: "Rename" → "Edit" on both brands | dialog now edits more than the name; no brand branch | candidate |
+| 2026-12-13 | DEV-102: input takes `$` and `1,000`; client checks format, server checks range | prefill reuses `formatNanoUsd`; one source for the range | candidate |
 
 ## Questions for backend
 
-Reported, not fixed: the backend is another team's.
+Reported, not fixed: the backend is another team's. Each: what the frontend does now, what changes once answered.
 
 1. PATCH `/v1/keys/{id}` returns 422 `limit_below_spend` (limit below spend). Not in the contract.
+   - Now: mapped by code, shown under the limit field.
+   - Then: add it to the contract. No frontend change.
 2. Contract: `keys_update` covers spend limits. Mock: owners only, else 403 `forbidden`.
    Polarfox Admin has `keys_update` but can't set a limit. The session doesn't say so.
+   - Now: field shown to every `keys_update` holder; `forbidden` shown under it.
+     The Admin test in `e2e/spend-limits.spec.ts` follows the mock.
+   - Then, new permission: gate the field on it (one line in `edit-key-dialog.tsx`), update the test.
+     Mock follows the contract: only the test changes.
 3. The API doesn't say if spend limits are on for a provider. Only `feature_not_enabled` tells.
+   - Now: brand flag `features.spendLimits` (Polarfox on, Brickyard off).
+   - Then: read it from the API and delete the flag.
 4. `not_found` (404) and `internal` (500) are not in the contract's code list.
+   - Now: both show the fallback "Something went wrong. Try again."
+   - Then: text only for codes a customer can act on.
 5. Key names are unique case-insensitively. The contract doesn't say so.
+   - Now: the server answers `key_name_taken`; we show its text.
+   - Then: contract text only. No frontend change.
 
 ## Questions for product
 
