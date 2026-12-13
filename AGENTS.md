@@ -1,526 +1,375 @@
 # AGENTS.md
 
-Guide for AI coding agents (Claude Code and others) working in this repository.
-Read it fully before changing anything. `README.md` is the source of truth for
-the assignment; this file summarises it and adds what was learned from reading
-the code.
+Rules for AI agents in this repo. Read all of it before changing anything.
+The assignment itself: `README.md`.
 
 ---
 
-## 0. The one hard rule: the backend is immutable
+## 0. The backend is read-only
 
-**We are the frontend team. The backend belongs to another team. We have no
-right to change it.**
+We are the frontend team. The backend is another team's. We may not change it.
 
-These paths are **read-only**. Do not edit, reformat, rename, move or delete
-anything in them, not even to "fix" a bug, add a field, make a test pass or
-silence a lint warning:
+| Read-only               | What it is                                |
+| ----------------------- | ----------------------------------------- |
+| `contract/openapi.yaml` | API contract, v1.7.0                      |
+| `mock-api/**`           | Mock backend; stands in for the real one  |
 
-| Path                    | What it is                                         |
-| ----------------------- | -------------------------------------------------- |
-| `contract/openapi.yaml` | The API contract (v1.7.0). Owned by backend.       |
-| `mock-api/**`           | Mock backend (`server.ts`, `db.ts`). Owned by backend. Stands in for the real service. |
+Never edit, reformat, move or delete anything there. Not to fix a bug, add a field, pass a test or quiet lint.
 
-Consequences:
+- The frontend adapts to the API as it is.
+- Contract and mock disagree, or look wrong: add it to "Questions for backend" in `notes.md`, tell the user.
+- No new mock endpoints, seed data, latency changes, env vars or provider data.
+- `/__mock/users` and `/__mock/reset` are not the real API. App code uses them only for the demo user switcher.
+- Don't fake backend behaviour in the frontend (no invented fields).
+- e2e runs against `mock-api/` as committed.
+- `mock-api/` is excluded from ESLint on purpose. Leave it.
+- A task seems to need a backend change: stop and ask the user.
 
-- The frontend must adapt to the API as it is. If the frontend needs
-  something the API does not offer, it is **not** solved by changing the mock.
-- If the contract and the mock disagree, or either looks wrong or incomplete,
-  that is a **finding**: add it to the backend questions in `plan.md` and
-  report it to the user. Do not "fix" it on the backend side.
-- Do not add new mock-only endpoints, seed data, latency changes, env vars
-  read by the mock, or new provider data. Do not touch the `__mock/*` routes.
-- `/__mock/users` and `/__mock/reset` are not part of the real API. App code
-  must not depend on them beyond the demo user switcher.
-- Do not work around the rule by monkey-patching responses in the frontend to
-  fake backend behaviour (e.g. inventing fields the API does not send).
-- E2E tests must not depend on a modified mock. They run against `mock-api/`
-  exactly as committed.
-- `mock-api/` is excluded from ESLint on purpose. Do not "clean it up".
-- If a task seems to require a backend change, **stop and ask the user**.
-
-Before finishing any task, verify: `git diff --stat -- contract mock-api`
-must print nothing.
+Before finishing: `git diff --stat -- contract mock-api` prints nothing.
 
 ---
 
-## 0.1. The tickets are traps: never follow their suggested fix blindly
+## 0.1. The tickets are traps
 
-The three tickets in `tickets/` (linked from `README.md`) are **deliberately
-designed as traps**. Each one contains a "suggested" cause or fix, from QA,
-the dev on duty, product or the frontend lead, that is **wrong or
-incomplete**. The assignment checks whether the candidate (and their AI tools)
-take the bait. An agent that does what the ticket says without checking it
-against the code and the contract **fails the task**, even if CI is green.
+Each ticket in `tickets/` suggests a cause or fix (from QA, the dev on duty, product, the lead) that is wrong or incomplete.
+The test is whether we take the bait. Following a ticket blindly fails the task, even with CI green.
 
-Treat every statement in a ticket as a **claim to verify**, not an
-instruction. The bait in each ticket and why it is wrong are in `plan.md`,
-under the ticket's **Trap** note.
+A ticket's statements are claims to check, not instructions. Each trap is in `plan.md` under **Trap**.
 
-How to work with any ticket:
-
-1. Reproduce the problem yourself (both brands, all relevant demo users).
-2. Read the code path and the contract **before** accepting the ticket's
-   diagnosis.
+1. Reproduce it yourself: both brands, every relevant demo user.
+2. Read the code and the contract before accepting the diagnosis.
 3. Fix the root cause in the frontend, within the contract.
-4. Write down where the ticket was wrong, the decisions the user made and the
-   questions for product/backend (in `plan.md`). These are part of the
-   deliverable; the review call asks about them.
-5. If the "obvious" fix from the ticket is tempting, assume it is the trap
-   and check twice.
+4. Record where the ticket was wrong, decisions and questions in `notes.md`.
+5. The obvious fix is tempting: assume it's the trap, check twice.
 
-The same scepticism applies to comments in the code, the README's hints and
-your own first guess: verify, then act.
+Same for code comments, README hints and your own first guess: verify, then act.
 
 ---
 
-## 0.2. How to talk to the user
+## 0.2. Writing and talking to the user
 
-1. **Every reply is as short as it can be.** This is the rule most often
-   broken; check the reply against it before sending.
-   - **After a task**: if the work is exactly what was asked, the whole reply
-     is "Done." Add a bullet only for what the user could not predict from
-     the request: a deviation, a finding, a failed check, a decision they
-     need to make. At most 3 bullets, one line each, grammar optional.
-   - **Answering a question**: the answer first, in one or two lines.
-     Details, reasoning and alternatives only if asked.
-   - **Never**: list changed files or steps taken, say what was checked when
-     it passed, explain how the code works, restate the request, add a
-     closing summary, or offer follow-ups that were not asked for.
-2. **Questions go to the user with AskUserQuestion instead of assuming.** This
-   includes unclear tickets: ask, don't silently pick an interpretation.
-3. **Brands are mirrors.** Polarfox and Brickyard share every screen. When a
-   request changes behaviour on one brand and does not say what happens on
-   the other, check whether the other brand has the same functionality and
-   ask the user whether the change applies there (or sits behind a brand
-   feature flag) before finishing. Never apply it silently, never skip it
-   silently.
+**Writing rule** for everything: replies, `.md` files, comments, commit messages, UI copy.
+
+- Simple English. Short sentences, common words.
+- Fewest words that keep the meaning exact. No filler, hedging, intros, recaps, repetition.
+- Concrete: name the file, the value, the number.
+- Several items: a list or a table.
+- Reread and cut every word that adds nothing.
+
+**Replies:**
+
+1. As short as possible. The most broken rule: check before sending.
+   - After a task: exactly as asked → "Done." Add a bullet only for what the user can't predict:
+     a deviation, a finding, a failed check, a decision for them. Max 3 bullets, one line each.
+   - A question: the answer first, one or two lines. Details only if asked.
+   - Never: list changed files or steps, report passed checks, explain the code,
+     restate the request, summarise, offer follow-ups not asked for.
+2. Unsure: ask with AskUserQuestion. Don't assume. Unclear tickets included.
+3. **Brands are mirrors.** A change to one brand doesn't say what happens on the other:
+   check the other brand and ask (same change, or behind a feature flag?) before finishing.
+   Never apply or skip it silently.
 
 ## 0.3. When to run checks
 
-Checks run **once per feature, not once per request.** While a feature is in
-progress, finish each request **without** running `npm run check` or any of
-its parts (`typecheck`, `lint`, `test`, `build`, `e2e`), lint as a
-diagnostic included, and without checking the app in a browser.
+Once per feature, not per request. During a feature, don't run `npm run check` or its parts
+(`typecheck`, `lint`, `test`, `build`, `e2e`), not even lint as a diagnostic, and don't open the app in a browser.
 
-Run the full `npm run check` over the whole feature only when the user says
-explicitly that the feature is done. Then fix everything it reports, in full:
-nothing is left "for later". **Never ask whether the feature is done or
-whether to run the final checks**: the user says so.
+The user says the feature is done → run `npm run check` over the whole feature, fix everything, leave nothing for later.
+Never ask whether the feature is done or whether to run checks.
 
-Checking behaviour in the running app (browser, screenshots) happens **only
-when the user asks for it**.
+Browser checks (app, screenshots): only when the user asks.
 
 ### Quality gate
 
-User-level skills: `ponytail` family (over-engineering),
-`cyclomatic-complexity` (branching), `design-taste-frontend` (visual slop).
+User-level skills: `ponytail` family, `cyclomatic-complexity`, `design-taste-frontend`.
 
-1. **Before writing, on every request**: `ponytail`. Does this need to exist,
-   does the repo already do it, do React / React Router / Radix / the
-   standard library already do it? It decides what to build; it does not
-   check what was built.
-2. **At the end of the feature only** (with `npm run check`, §0.3):
-   - `ponytail-review` over the feature's diff;
-   - `cyclomatic-complexity` over every function that grew branching (hooks
-     like `useKeys`, submit handlers, error mapping, money parsing). CC 1–5
-     fine, 6–10 refactor if you are in there anyway, 11–15 refactor now, 15+
-     split. Measure, don't count by hand:
-     `npx eslint --rule "complexity: [warn, 1]" <files>` (uses the project
-     config; also counts `??`, `?.`, default params). For "before" numbers,
-     `git show <base>:<path>` the old files into the scratchpad.
-   - `design-taste-frontend` over the UI part of the diff (`.tsx` markup,
-     classes); skipped when the feature changed no UI.
-3. Fix what they report, then run `npm run check`.
+1. **Every request, before writing:** `ponytail`. Does it need to exist? Does the repo, React,
+   React Router, Radix or the standard library already do it?
+2. **Feature end only**, with `npm run check`:
+   - `ponytail-review` over the feature diff.
+   - `cyclomatic-complexity` over functions that gained branches (hooks, submit handlers, error mapping,
+     money parsing). CC 1–5 fine; 6–10 refactor if touching; 11–15 refactor now; 15+ split.
+     Measure: `npx eslint --rule "complexity: [warn, 1]" <files>` (counts `??`, `?.`, default params).
+     Before numbers: `git show <base>:<path>` into the scratchpad.
+   - `design-taste-frontend` over UI changes (`.tsx` markup, classes). Skip if no UI changed.
+3. Fix what they report, then `npm run check`.
 
-Skip the gate only for trivial edits (a caption, a rename). The skills are
-advisory: rejecting a finding is fine, leaving it unexamined is not.
-`ponytail-audit` and `ponytail-debt` run only on request.
+Skip the gate only for trivial edits (a caption, a rename). Findings may be rejected, never ignored.
+`ponytail-audit`, `ponytail-debt`: only on request.
 
-Where this file overrides the skills:
+This file beats the skills:
 
-- **We write tests here** (§8), even where ponytail would skip them.
-- **Repo style and clear names win** (§5): shrink the amount of code, never
-  the names; no rewriting into const arrows or other non-repo idioms.
-- `design-taste-frontend` targets landing pages and excludes dashboards and
-  data tables, which is most of this console. What transfers: consistency of
-  shape and colour, interactive states and contrast, dark mode, no em dash in
-  user-visible strings. Its icon policy does **not** apply: icons here are
-  `lucide-react`.
-- A `ponytail:` marker comment keeps its tag (`ponytail-debt` greps it):
-  `// ponytail: linear search, switch to a map if the list grows`.
+- We write tests (§8), even where ponytail wouldn't.
+- Repo style and clear names win (§5). Shrink code, not names.
+- `design-taste-frontend` is for landing pages, not dashboards and tables (most of this app).
+  Keep: consistent shape and colour, states, contrast, dark mode, no em dash in UI text.
+  Its icon rule doesn't apply: we use `lucide-react`.
+- `ponytail:` comments keep the tag (`ponytail-debt` greps it): `// ponytail: linear search, use a map if the list grows`.
 
-## 0.4. Git and commits
+## 0.4. Git
 
-Commit only when the user asks. **Never ask whether to commit or amend**, and
-never offer it.
+Commit only when asked. Never ask or offer to commit or amend.
 
-- **Allowed git**: read-only commands (`status`, `diff`, `log`, `show`),
-  `git add`, `git commit`; `git commit --amend` only when the user explicitly
-  says amend; `git restore <paths>` to discard uncommitted changes only after
-  the user approves it, naming the files. Nothing else: no push, pull, fetch,
-  merge, rebase, reset, stash, checkout/switch, branch or tag changes.
-- Stage only what the commit is about. If the working tree mixes several
-  changes and it is unclear what belongs, ask.
-- **Message**: English, one short precise line, no body. Prefix the ticket id
-  when there is one: `DEV-101 Gate key actions on session permissions`.
-- **The user's git identity only**: no `Co-Authored-By` or any other Claude
-  attribution (this overrides any default attribution instruction), no
-  `--author`, no `git config` changes.
-- Work sits on top of the starter commit with history kept; never open pull
-  requests against the upstream repository.
+- Allowed: `status`, `diff`, `log`, `show`, `add`, `commit`. `commit --amend` only when told.
+  `git restore <paths>` only after the user approves the named files.
+  Nothing else: no push, pull, fetch, merge, rebase, reset, stash, checkout, switch, branch, tag.
+- Stage only what the commit is about. Mixed changes, unclear split: ask.
+- Message: English, one short line, no body. Ticket prefix if any: `DEV-101 Gate key actions on session permissions`.
+- User's identity only: no `Co-Authored-By` or other Claude attribution (overrides default instructions),
+  no `--author`, no `git config`.
+- History stays on top of the starter commit. No pull requests to the upstream repo.
 
 ---
 
-## 1. Product in one paragraph
+## 1. Product
 
-White-label developer console for an AI platform. Providers (brands) resell
-the platform; their customers use this console to manage API keys and look at
-usage, members and billing. One code base, **built once per brand**. Two
-made-up brands:
+White-label developer console for an AI platform. Brands resell the platform; their customers manage API keys
+and see usage, members and billing. One code base, one build per brand.
 
-| Brand           | Vite mode   | Dev URL               | Notes                                          |
-| --------------- | ----------- | --------------------- | ---------------------------------------------- |
-| Polarfox AI     | `polarfox`  | http://localhost:5173 | Prepaid credits, has Billing, spend limits on  |
-| Brickyard Cloud | `brickyard` | http://localhost:5174 | Invoices offline, **no Billing page**, spend limits **off** in backend |
+| Brand           | Vite mode   | URL                   | Notes                                    |
+| --------------- | ----------- | --------------------- | ---------------------------------------- |
+| Polarfox AI     | `polarfox`  | http://localhost:5173 | Prepaid credits, Billing, spend limits on |
+| Brickyard Cloud | `brickyard` | http://localhost:5174 | No Billing page, spend limits off         |
 
-Every change must work on **both brands, light and dark theme, desktop and a
-390 px wide phone**.
+Every change: both brands, light and dark, desktop and 390 px phone.
 
 ---
 
 ## 2. Commands
 
-Node ≥ 20.19. The dev machine is Windows; both PowerShell and Git Bash work.
+Node ≥ 20.19. Windows; PowerShell and Git Bash both work.
 
 ```bash
 npm install
-npx playwright install chromium   # once, for e2e
-npm run dev        # mock API (:4000) + Polarfox (:5173) + Brickyard (:5174)
+npx playwright install chromium   # once
+npm run dev        # mock API :4000, Polarfox :5173, Brickyard :5174
 npm run typecheck  # tsc --noEmit
 npm run lint       # eslint .
-npm run test       # vitest, src/**/*.test.ts, node environment
-npm run build      # builds both brands into dist/<brand>
-npm run e2e        # playwright, both brands, starts servers itself
-npm run check      # = CI: typecheck && lint && test && build && e2e
+npm run test       # vitest, src/**/*.test.ts
+npm run build      # both brands → dist/<brand>
+npm run e2e        # playwright, both brands, starts its own servers
+npm run check      # CI: all of the above
 ```
 
-- **`npm run check` is CI. Work is mergeable only when it is green.** Run it
-  when the user says a feature is done (see §0.3), and report failures with
-  their real output.
-- Ports are `strictPort`. If 4000/5173/5174 are taken, stop the old process
-  you started; do not change ports.
-- Playwright reuses running servers outside CI. A stale `npm run dev` with old
-  code can make e2e results misleading.
-- Baseline at the starter commit: typecheck, lint and unit tests pass (10
-  tests). The e2e suite has a known flaky test (see `plan.md`).
+- `npm run check` is CI; merge only when green. Run it at feature end (§0.3); report failures as output.
+- Ports are strict. Busy port: stop the process you started; don't change ports.
+- Playwright reuses running servers locally. A stale `npm run dev` skews e2e.
+- Starter commit: typecheck, lint, unit tests (10) pass. One e2e test is flaky (`plan.md`).
 
 ---
 
 ## 3. Architecture
 
 ```
-contract/openapi.yaml   API contract — READ-ONLY
-mock-api/               mock backend — READ-ONLY
-src/main.tsx            sets data-brand on <html>, document.title, mounts <App/> in BrowserRouter
-src/App.tsx             loads session, SessionProvider, AppShell, routes
-src/api/client.ts       request<T>() fetch wrapper, ApiError(status, code, fields)
+contract/openapi.yaml   API contract (read-only)
+mock-api/               mock backend (read-only)
+src/main.tsx            sets data-brand and title, mounts <App/>
+src/App.tsx             loads session; SessionProvider, AppShell, routes
+src/api/client.ts       request<T>(), ApiError(status, code, fields)
 src/api/keys.ts         keys endpoints
 src/api/account.ts      session, usage, members, billing, demo users
-src/api/types.ts        hand-written types from the contract (keep in sync with it)
-src/brands/<id>/        BrandPack (name, consoleName, supportEmail, Logo, features) + theme.css
-src/brands/index.ts     `brand` = pack chosen by VITE_BRAND (from Vite mode)
-src/components/         app shell, page-header, states (Empty/Error/FormError), copy-button, user-switcher
-src/components/ui/      primitives: button, badge, dialog (Radix), input+label, table (Table/Th/Td), skeleton
+src/api/types.ts        hand-written from the contract; keep in sync
+src/brands/<id>/        BrandPack (name, logo, features) + theme.css
+src/brands/index.ts     `brand` for this build (from VITE_BRAND)
+src/components/         shell, page-header, states, copy-button, user-switcher
+src/components/ui/      button, badge, dialog (Radix), input, table, skeleton
 src/hooks/              use-resource, use-session, use-theme, use-reset-after
 src/lib/                money, dates, error-messages, roles, demo-user, cn
 src/pages/<area>/       one folder per screen: keys, usage, members, billing
-src/styles/index.css    Tailwind v4, semantic design tokens, imports brand themes
-e2e/                    Playwright specs, run against both brands
-tickets/                the three assignment tickets
+src/styles/index.css    Tailwind v4, design tokens, brand themes
+e2e/                    Playwright specs, both brands
+tickets/                the three tickets
 ```
 
-Stack: React 19, React Router 7 (`react-router` package), TypeScript 6
-(strict), Vite 8, Tailwind CSS 4 (`@tailwindcss/vite`, CSS-first config),
-Radix Dialog, class-variance-authority, clsx + tailwind-merge, lucide-react,
-Vitest 4, Playwright, ESLint 10 flat config. No state library, no data-fetching
-library, no form library, no Prettier config.
+Stack: React 19, React Router 7 (`react-router` package), TypeScript 6 strict, Vite 8, Tailwind 4, Radix Dialog, cva, clsx + tailwind-merge,
+lucide-react, Vitest 4, Playwright, ESLint 10. No state, data-fetching or form library. No Prettier.
 
 ### Data flow
 
-- `request()` prefixes `/api`. Vite proxies `/api` to the mock on
-  `MOCK_API_PORT` (default 4000) and adds `x-provider: <brand>`. In production
-  the backend resolves the provider from the host name.
-- Auth: no sign-in page. `localStorage["demo-user"]` holds a user id; the
-  client sends `Authorization: Bearer demo.<id>`. No header → organization
-  owner. The header "Demo user" select switches user and reloads the page.
-- Errors: non-2xx → `ApiError(status, error.code, error.fields)`. Network
-  failure → `ApiError(0, "network")`. Abort errors are re-thrown as is.
-- `useResource(load)` loads once on mount; `load` must be a module-level
-  function (deps lint rule is disabled for that reason). Returns a
-  discriminated union `loading | error(message) | ready(data)` plus `reload`.
-- `useSession()` gives the session anywhere under `SessionProvider`.
-- Keys page has its own `useKeys(search)` with cursor pagination
-  (`next_cursor` → `cursor`), `reload`, `loadMore`, `replaceKey`.
-- Creating a key sends an `Idempotency-Key` UUID; it is kept for a retry only
-  when the request may have been lost (`network`), otherwise regenerated.
-  Preserve this behaviour.
+- `request()` prefixes `/api`. Vite proxies to the mock (port `MOCK_API_PORT`, default 4000) with `x-provider: <brand>`.
+  In production the backend reads the provider from the host.
+- No sign-in. `localStorage["demo-user"]` holds a user id → `Authorization: Bearer demo.<id>`.
+  No header = owner. The "Demo user" select switches and reloads.
+- Non-2xx → `ApiError(status, code, fields)`. Network failure → `ApiError(0, "network")`. Abort errors pass through.
+- `useResource(load)`: loads on mount, `reload()` again. `load` must be module-level.
+  Returns `loading | error(message) | ready(data)`.
+- `useSession()`: the session, under `SessionProvider`.
+- `useKeys(search)`: cursor paging (`next_cursor` → `cursor`), `reload`, `loadMore`, `replaceKey`.
+- Create key sends an `Idempotency-Key` UUID. Kept for a retry only after `network` errors. Keep this.
 
 ### Brands
 
-- Brand-specific things live only in `src/brands/<id>/` (pack + `theme.css`)
-  and are read through `brand` from `@/brands`. Never write
-  `if (brand.id === "polarfox")` in components; add a field to
-  `BrandPack.features` (typed in `src/brands/types.ts`) and set it in each pack.
-- Theme: `theme.css` overrides `--primary`, `--primary-foreground`, `--ring`,
-  `--brand-mark`, `--sidebar`, `--radius`, `--font-brand`, in light and
-  `.dark`. Dark mode is the `.dark` class on `<html>` (`useTheme`, stored in
-  `localStorage["theme"]`).
-- Routes that a brand doesn't have are not registered (`brand.features.billing`)
-  and are hidden from the nav.
+- Brand code lives in `src/brands/<id>/`; read it via `brand` from `@/brands`.
+  Never `if (brand.id === …)` in components: add a `BrandPack.features` field and set it in each pack.
+- `theme.css` overrides `--primary`, `--primary-foreground`, `--ring`, `--brand-mark`, `--sidebar`, `--radius`,
+  `--font-brand`, light and `.dark`. Dark = `.dark` on `<html>` (`useTheme`, `localStorage["theme"]`).
+- Routes a brand lacks are not registered and not in the nav (`brand.features.billing`).
 
-### Demo users (from README / mock seed)
+### Demo users
 
-| Brand     | User          | Role id      | Permissions (mock)                          |
-| --------- | ------------- | ------------ | ------------------------------------------- |
-| Polarfox  | Olivia Hart   | `owner`      | all                                         |
-| Polarfox  | Adam Reyes    | `admin`      | all except `billing_view`                   |
-| Polarfox  | Dana Kim      | `developer`  | `keys_create` only                          |
-| Polarfox  | Victor Mills  | `viewer`     | none                                        |
-| Brickyard | Bea Lindqvist | `owner`      | all                                         |
-| Brickyard | Marco Silva   | `maintainer` | all except `billing_view`                   |
-| Brickyard | Mina Okafor   | `member`     | `keys_create` only                          |
-| Brickyard | Arlo Novak    | `auditor`    | `billing_view` only                         |
+| Brand     | User          | Id         | Role         | Permissions          |
+| --------- | ------------- | ---------- | ------------ | -------------------- |
+| Polarfox  | Olivia Hart   | `u_olivia` | `owner`      | all                  |
+| Polarfox  | Adam Reyes    | `u_adam`   | `admin`      | all but billing_view |
+| Polarfox  | Dana Kim      | `u_dana`   | `developer`  | keys_create          |
+| Polarfox  | Victor Mills  | `u_victor` | `viewer`     | none                 |
+| Brickyard | Bea Lindqvist | `u_bea`    | `owner`      | all                  |
+| Brickyard | Marco Silva   | `u_marco`  | `maintainer` | all but billing_view |
+| Brickyard | Mina Okafor   | `u_mina`   | `member`     | keys_create          |
+| Brickyard | Arlo Novak    | `u_arlo`   | `auditor`    | billing_view         |
 
-Ids: `u_olivia`, `u_adam`, `u_dana`, `u_victor`, `u_bea`, `u_marco`,
-`u_mina`, `u_arlo`. In e2e use `signInAs(page, id)` from `e2e/support.ts`
-before `page.goto`.
+In e2e: `signInAs(page, id)` from `e2e/support.ts`, before `page.goto`.
 
 ---
 
-## 4. Domain rules (non-negotiable)
+## 4. Domain rules
 
-- **Money** is nano-USD (1 USD = 1 000 000 000) as a **decimal string**. It
-  never goes through `number` (balances exceed `Number.MAX_SAFE_INTEGER`).
-  Use `BigInt` and the helpers in `src/lib/money.ts` (`formatNanoUsd`,
-  `sumNano`). Parsing user input of dollars into nano must also be string/BigInt
-  based, never `parseFloat`.
-- **Timestamps** are UTC (RFC 3339) and are **shown in UTC**
-  (`formatDate`, `formatDateTime` in `src/lib/dates.ts`). Date-only values
-  (`YYYY-MM-DD`) are turned into `…T00:00:00Z` before formatting.
-- **Customers never see a raw error code or the server's `error.message`.**
-  Map codes through `errorMessage()` / field reasons through `fieldMessage()`
-  in `src/lib/error-messages.ts`. Unknown → generic fallback text. Add new
-  codes/reasons there (with unit tests).
-- **Permissions, not roles.** The contract says role ids differ per provider
-  and can change without a version bump: *clients must not branch on `role`;
-  use `permissions`*. For display use `role_label`.
-- Brand features decide what exists in a build; permissions decide what the
-  current user may do. A button must be hidden/disabled if the user cannot do
-  the action, but the backend still enforces it, so handle `forbidden` too.
+- **Money**: nano-USD (1 USD = 10⁹) in a decimal string. Never a `number`. BigInt and `src/lib/money.ts`.
+  Parse user input with strings and BigInt, never `parseFloat`.
+- **Time**: UTC in, UTC shown (`formatDate`, `formatDateTime`). Date-only `YYYY-MM-DD` → `…T00:00:00Z` first.
+- **Errors**: users never see a raw code or `error.message`. Map via `errorMessage()` / `fieldMessage()` in
+  `src/lib/error-messages.ts`; unknown → fallback text. New codes go there, with unit tests.
+- **Permissions, not roles.** Role ids differ per brand and may change. Branch on `permissions`; show `role_label`.
+- Brand features decide what exists; permissions decide what the user may do.
+  Hide or disable what the user can't do, and still handle `forbidden`.
 
 ---
 
-## 5. Code style and conventions
+## 5. Code style
 
-There is no Prettier/EditorConfig. Match the existing code exactly.
-**Where this repo's convention differs from habits from other projects, the
-repo wins**: components and helpers are `function` declarations (not `const`
-arrows), booleans keep the local naming (`submitting`, `loadingMore`,
-`canCreate`; no forced `is` prefix), props interfaces sit next to their
-component (no separate `types.ts`).
+No Prettier. Match the existing code.
+**Repo style beats habits from other projects:** `function` declarations (not `const` arrows), local boolean names
+(`submitting`, `loadingMore`, `canCreate`; no forced `is`), props interfaces next to their component.
 
-### General rules
+### General
 
-1. **Before writing: does this need to exist?** Does the repo already do it,
-   do React, React Router, Radix or the standard library already do it?
-2. **No duplication.** If a function, hook, type or component exists, reuse
-   it. If reuse needs moving it to a shared place (`src/lib`, `src/hooks`,
-   `src/components`), pick the lightest option and mention the alternative.
-3. **Change and create as few files as possible**: a few lines in the file
-   that owns the concern, a new prop, a variant in an existing `cva`,
-   rather than a new component. Rule 2 still wins.
-4. **Readability beats brevity.** Long clear names over clever one-liners
-   (`filterActiveKeys`, never `f`). New functions are named with verbs
-   (`parseUsdToNano`, `formatNanoUsd`); existing names are not renamed.
-5. **Minimal type casting.** Keep data in its natural type and convert at the
-   boundary that needs another one (nano-USD stays a string; a number only
-   for `Intl` display of counts). An unavoidable `as` (response bodies) gets a
-   one-line comment saying why it is safe. Don't rewrite existing casts in
-   unrelated code.
-6. **Branch on `ApiError.code` (and `fields`), never on message text.**
-7. **Values read back from `localStorage` or the URL are validated** before
-   use (as `useTheme` does).
+1. Before writing: does it need to exist? Does the repo, React, React Router, Radix or the standard library do it?
+2. No duplication. Reuse what exists. Needs a move to `src/lib`, `src/hooks` or `src/components`:
+   pick the lightest option, mention the other.
+3. Fewest files changed or created: a few lines where the concern lives, a prop, a `cva` variant. Rule 2 wins.
+4. Clear long names over clever short ones (`filterActiveKeys`, never `f`).
+   New functions start with a verb (`parseUsdToNano`). Don't rename existing ones.
+5. Few casts. Keep natural types; convert at the boundary (nano stays a string).
+   An unavoidable `as` gets a one-line "why safe" comment. Leave existing casts alone.
+6. Branch on `ApiError.code` and `fields`, never on message text.
+7. Validate values read from `localStorage` or the URL (like `useTheme`).
 
-### Enforced by tooling
+### Enforced by tools
 
-- TypeScript `strict`, `noUnusedLocals`, `noUnusedParameters`,
-  `noFallthroughCasesInSwitch`, **`verbatimModuleSyntax`** → type-only imports
-  must use `import type` / inline `type` (`import { useId, type FormEvent }`).
-- ESLint: `js` + `typescript-eslint` recommended, `react-hooks/rules-of-hooks`
-  and `react-hooks/exhaustive-deps` as **errors**, and
-  **`no-restricted-imports` for `../*`**: no parent-relative imports in `src`.
-- Only disable a lint rule with a line comment that explains why (see
-  `use-resource.ts`).
+- TS `strict`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`,
+  `verbatimModuleSyntax` → `import type` / inline `type` for types.
+- ESLint: recommended JS + TS, `react-hooks/rules-of-hooks` and `exhaustive-deps` as errors,
+  no `../*` imports in `src`.
+- Disable a lint rule only with a comment saying why (see `use-resource.ts`).
 
-### Formatting (observed)
+### Formatting
 
-- 2-space indent, double quotes, semicolons, trailing commas in multi-line
-  literals/args, line width ≈ 120.
-- Arrow functions always parenthesise params: `(value) => …`.
-- Long JSX attributes broken one per line, as in the existing dialogs.
+- 2 spaces, double quotes, semicolons, trailing commas, ~120 columns.
+- Arrow params always in parentheses: `(value) => …`.
+- Long JSX: one attribute per line, like the dialogs.
 
 ### Imports
 
-- `@/…` alias for anything under `src/`; `./…` only within the same folder.
-- Order: external packages first (`lucide-react`, `react`, `react-router`, …),
-  then `@/` imports sorted alphabetically by path, then `./` imports.
-- Named imports from `lucide-react` use the `…Icon` names (`PlusIcon`).
+- `@/…` for `src/`; `./…` only in the same folder.
+- Order: packages, then `@/` sorted by path, then `./`.
+- lucide icons by `…Icon` name (`PlusIcon`).
 
 ### Files and naming
 
-- File names are **kebab-case**: `keys-table.tsx`, `use-keys.ts`,
-  `keys.copy.ts`, `money.test.ts`.
-- One folder per screen in `src/pages/<area>/`; page-specific hooks, dialogs
-  and copy live next to the page.
+- kebab-case files: `keys-table.tsx`, `use-keys.ts`, `keys.copy.ts`, `money.test.ts`.
+- One folder per screen in `src/pages/<area>/`; its hooks, dialogs and copy sit there.
 - Hooks: `use-*.ts(x)` exporting `useXxx`.
-- **Named exports only**, no default exports. Components are `function`
-  declarations: `export function KeysTable(…)`.
-- Props: an `interface XxxProps` when there are several props; small
-  components type props inline (`{ title, description }: { … }`).
-- Constants: `UPPER_SNAKE_CASE` for module-level lookup tables
-  (`STATUS_TONE`, `MESSAGES`, `NAV`); camelCase for copy objects.
+- Named exports only. Components are `function` declarations.
+- Props: `interface XxxProps` if several; inline type if small.
+- `UPPER_SNAKE_CASE` for module-level lookup tables (`STATUS_TONE`, `MESSAGES`); camelCase copy objects.
 
-### React patterns
+### React
 
-- Conditional rendering with `cond ? <X/> : null`, not `cond && <X/>`.
-- Async state as discriminated unions on `status`; render each status branch
-  explicitly (loading → `TableSkeleton`, error → `ErrorState` with retry,
-  empty → `EmptyState`, ready → content).
-- Event handlers that call async functions: `onClick={() => void fn()}`,
-  `onSubmit={(event) => void submit(event)}`.
-- Forms: `<form noValidate>`, `useId()` for label/error ids, `aria-invalid`
-  and `aria-describedby` on the invalid input, `FormError` for field and
-  form errors (it renders `role="alert"`). Submit button disabled while
-  submitting and shows `copy.submitting`.
-- Dialogs: use `@/components/ui/dialog` (`Dialog`, `DialogFooter`). They are
-  mounted only while open (`{x ? <XDialog key={x.id} … /> : null}`) so state
-  resets; `key` forces a fresh instance per item.
-- Updating one item after a mutation: put the server's returned object back
-  into the list (`replaceKey`) instead of reloading the whole list.
-- `useCallback` for functions returned from hooks.
-- Effects that fetch must ignore stale responses (`let active = true … return
-  () => { active = false }` as in `useResource`, or an `AbortSignal`, which
-  `request()` already supports).
-- `satisfies Record<Union, string>` to make copy maps exhaustive over API
-  enums (see `billing-page.tsx`).
+- `cond ? <X/> : null`, not `cond && <X/>`.
+- Async state: union on `status`. Render each: loading → `TableSkeleton`, error → `ErrorState` with retry,
+  empty → `EmptyState`, ready → content.
+- Async handlers: `onClick={() => void fn()}`, `onSubmit={(event) => void submit(event)}`.
+- Forms: `<form noValidate>`, `useId()` for ids, `aria-invalid` + `aria-describedby` on bad inputs, `FormError`
+  (`role="alert"`). Submit disabled while submitting, shows `copy.submitting`.
+- Dialogs: `Dialog`, `DialogFooter` from `@/components/ui/dialog`. Mount only when open:
+  `{x ? <XDialog key={x.id} … /> : null}`.
+- After a mutation, put the returned item back (`replaceKey`); don't reload the list.
+- `useCallback` for functions a hook returns.
+- Fetching effects ignore stale responses (`active` flag as in `useResource`, or `AbortSignal`).
+- `satisfies Record<Union, string>` for copy maps over API enums (`billing-page.tsx`).
 
-### User-facing text
+### UI text
 
-- **All user-facing text lives in a copy object**: `*.copy.ts` next to the
-  component (`keysCopy`, `shellCopy`) or a `const copy = { … }` at the top of
-  the page file. Never inline strings in JSX, including `aria-label`s.
-- Dynamic text is a function in the copy object:
-  `renameLabel: (name: string) => \`Rename ${name}\``.
-- Tone: short, plain, sentence case, second person ("Check the spelling or
-  clear the search."). Typographic characters: `…`, `“ ”`, `’`/`'` as existing.
-  **No em dash (`—`) in user-visible strings.**
-- English only, US formatting (`Intl.*("en-US")`).
+- All UI text in a copy object: `*.copy.ts` or `const copy` at the top of the page. Never inline, `aria-label` included.
+- Dynamic text: a function in the copy object (`renameLabel: (name: string) => \`Rename ${name}\``).
+- Short, plain, sentence case, "you". Characters as existing: `…`, `“ ”`, `’`. No em dash.
+- English, US formats (`Intl.*("en-US")`).
 
 ### Styling
 
-- Tailwind utility classes only, composed with `cn()` from `@/lib/cn`.
-  Variants with `cva` (see `ui/button.tsx`, `ui/badge.tsx`).
-- **Only semantic tokens**: `bg-background`, `text-foreground`, `bg-card`,
-  `bg-muted`, `text-muted-foreground`, `border-border`, `border-input`,
-  `ring`/`outline-ring`, `bg-primary`, `text-primary-foreground`,
-  `bg-accent`, `text-destructive`, `text-success`, `text-warning`,
-  `bg-sidebar`, `text-brand-mark`, opacity modifiers like `bg-destructive/10`.
-  **No palette classes** (`bg-blue-500`, `text-gray-600`), **no hex/rgb values
-  in components.** New tokens go into `src/styles/index.css` (`@theme inline`
-  + light `:root` + `.dark`) and, if brand-specific, into each brand's
-  `theme.css`.
-- Radii: `rounded-control` (inputs, buttons, badges) and `rounded-surface`
-  (cards, tables, dialogs, empty states).
-- Numbers and money in tables: `text-right tabular-nums`; dates
-  `whitespace-nowrap`.
-- Mobile first: base classes for the phone, `sm:`/`md:` for larger screens.
-  Tables scroll horizontally inside `Table`'s wrapper. Check 390 px width.
-- Focus: `focus-visible:outline-2 focus-visible:outline-ring` on custom
-  interactive elements.
-- Hover: use Tailwind's `hover:` variant (in v4 it applies only on devices
-  that can hover, so it doesn't stick after a tap on phones). Never write a
-  raw `:hover` rule outside `@media (hover: hover)`.
-- **A visual fix to a kind of element covers every such element**, through
-  the shared layer (`src/components/ui/*`, tokens in `index.css`), not a
-  per-screen override. A new field matches the fields next to it.
-- Icons: **only from `lucide-react`**, never hand-drawn SVG (brand logos in
-  `src/brands/<id>/logo.tsx` are the only exception). `aria-hidden="true"`,
-  size from the parent (`[&_svg]:size-4` in Button) or `size-4`.
+- Tailwind classes, joined with `cn()`. Variants with `cva` (`ui/button.tsx`, `ui/badge.tsx`).
+- **Semantic tokens only**: `bg-background`, `text-foreground`, `bg-card`, `bg-muted`, `text-muted-foreground`,
+  `border-border`, `border-input`, `outline-ring`, `bg-primary`, `text-primary-foreground`, `bg-accent`,
+  `text-destructive`, `text-success`, `text-warning`, `bg-sidebar`, `text-brand-mark`, opacity like `/10`.
+  No palette classes (`bg-blue-500`), no hex or rgb in components. New tokens: `index.css`
+  (`@theme inline`, `:root`, `.dark`), brand ones also in each `theme.css`.
+- Radii: `rounded-control` (inputs, buttons, badges), `rounded-surface` (cards, tables, dialogs).
+- Numbers and money in tables: `text-right tabular-nums`. Dates: `whitespace-nowrap`.
+- Mobile first: base = phone, `sm:`/`md:` = bigger. Tables scroll sideways. Check 390 px.
+- Focus: `focus-visible:outline-2 focus-visible:outline-ring` on custom controls.
+- Hover: Tailwind `hover:` (v4 applies it only on hover devices). No raw `:hover` outside `@media (hover: hover)`.
+- A visual fix covers every element of that kind, via `src/components/ui/*` or tokens. No per-screen overrides.
+  A new field matches its neighbours.
+- Icons: `lucide-react` only, no hand-drawn SVG (brand logos excepted). `aria-hidden="true"`, `size-4` or from parent.
 
 ### Accessibility
 
-- Icon-only buttons need `aria-label` (from copy).
-- Row action buttons get a specific label (`Rename ci-runner`); e2e tests
-  select by these accessible names.
-- Loading skeletons use `role="status"` with an `aria-label`.
+- Icon-only buttons: `aria-label` from copy.
+- Row actions: specific labels (`Rename ci-runner`); e2e finds them by name.
+- Skeletons: `role="status"` with `aria-label`.
 
 ### Comments
 
-- **English, short and sparse.** The reader is a senior developer who knows
-  React, TypeScript and Tailwind. A comment is one line of **why** that such a
-  reader could not work out from the code: a backend quirk, a workaround, a
-  deliberate exception to a rule here (e.g. the idempotency comment in
-  `create-key-dialog.tsx`, the UTC comment in `dates.ts`). No restating the
-  next line, no multi-line essays: longer reasoning goes in the reply.
-- Short JSDoc (`/** … */`) on exported helpers and hooks, as existing.
+- English, rare, one line of **why** a senior dev can't see in the code: a backend quirk, a workaround,
+  an exception to a rule (see `create-key-dialog.tsx`, `dates.ts`). Never restate the code.
+- Short JSDoc on exported helpers and hooks, as existing.
 
 ---
 
-## 6. Testing conventions
+## 6. Tests
 
-- **Unit tests** (Vitest): `src/**/*.test.ts`, next to the file, node
-  environment (no DOM / React Testing Library). Use for pure helpers: money,
-  dates, error messages, parsing. `describe`/`it` with sentence-like names;
-  imports from `vitest` explicitly.
-- **E2E** (Playwright): `e2e/*.spec.ts`. Import `test`, `expect` (and helpers
-  like `keyRows`, `signInAs`) from `./support` — **not** from
-  `@playwright/test`, because `support.ts` adds an auto fixture that resets
-  the mock data (`POST /api/__mock/reset`) before every test.
-- Every spec runs on **both** brand projects. Brand-specific expectations go
-  through `testInfo.project.name` (see `navigation.spec.ts`) or `test.skip`
-  with a reason.
-- One worker, `retries: 0`, `forbidOnly` in CI. **Do not "fix" flakiness by
-  adding retries, longer timeouts or `waitForTimeout`**; find the cause.
-- Prefer role/label locators (`getByRole`, `getByLabel`) and web-first
-  assertions (`await expect(…).toHaveCount(…)`).
-- `e2e/**` is exempt from the `../*` import rule.
-- The mock adds random latency (60–300 ms on `/v1/keys`, 30–70 ms elsewhere).
-  Tests and UI must be correct for any response order.
+- **Unit** (Vitest): `src/**/*.test.ts` next to the file, node env, no DOM. For pure helpers.
+  Sentence-like `describe`/`it`; import from `vitest`.
+- **e2e** (Playwright): `e2e/*.spec.ts`. Import `test`, `expect`, `keyRows`, `signInAs` from `./support`,
+  not `@playwright/test`: it resets mock data before each test.
+- Every spec runs on both brands. Brand differences via `testInfo.project.name` or `test.skip` with a reason.
+- One worker, no retries, `forbidOnly` in CI. **Never fix flakiness with retries, longer timeouts or
+  `waitForTimeout`.** Find the cause.
+- Role and label locators, web-first assertions (`await expect(…).toHaveCount(…)`).
+- `e2e/**` may use `../*` imports.
+- Mock delay is random (60–300 ms on `/v1/keys`, 30–70 ms elsewhere). Code and tests must handle any response order.
 
 ---
 
-## 7. Tickets, plan and findings
+## 7. Tracking files
 
-**`plan.md` holds the work:** the tickets with their traps and steps, the
-order, decisions, questions for product and backend, and the backlog of
-problems found outside the tickets. Read it before starting work, tick items
-off and keep it current. Ticket-specific facts go there, never here.
+Ticket facts live here, never in this file. Read before work; update **while** working.
+
+| File            | Contents                                                                      |
+| --------------- | ----------------------------------------------------------------------------- |
+| `plan.md`       | Tickets with traps and steps, order, backlog. Tick items off.                 |
+| `notes.md`      | For the review call: cause, how found, how checked; decisions and who made them; questions for product and backend; next steps. |
+| `ai-log.md`     | Every time the AI was wrong, overstated or was corrected. Dated, how noticed. Add at once, own mistakes too. Real events only. |
+| `flake-runs.md` | DEV-103 numbers: repeat runs and the regression test, before and after. Append only. |
 
 ---
 
-## 8. Working agreements for agents
+## 8. Working agreements
 
-- Read the relevant files before editing; keep changes small and in the
-  existing style. Reuse `ui/` primitives, `states.tsx`, helpers in `lib/`.
-- Don't add dependencies unless clearly necessary; say why if you do.
-- Every change: both brands, light + dark, desktop + 390 px, keyboard and
-  screen-reader labels, loading/error/empty states.
-- **We write tests here**: unit tests for new pure logic, e2e tests for new
-  user flows and role checks (via `signInAs`). They run as part of the
-  feature's final `npm run check` (§0.3).
-- Confirm `git diff --stat -- contract mock-api` is empty.
-- Interaction, checks and git rules: §0.2–§0.4.
-- The candidate must be able to explain every line on the review call: prefer
-  clear, explicit code; record assumptions and open questions (for product
-  and for backend) so they can be discussed.
+- Read before editing. Small changes in the existing style. Reuse `ui/`, `states.tsx`, `lib/`.
+- New dependency only if clearly needed; say why.
+- Every change: both brands, light and dark, desktop and 390 px, keyboard and screen-reader labels,
+  loading, error and empty states.
+- **We write tests:** unit for new pure logic, e2e for new flows and role checks (`signInAs`). They run in the final `npm run check`.
+- `git diff --stat -- contract mock-api` is empty.
+- The candidate must explain every line on the call: write clear, explicit code; record assumptions and questions.

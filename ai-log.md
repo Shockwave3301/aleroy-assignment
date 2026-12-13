@@ -1,0 +1,22 @@
+# Where the AI was wrong
+
+Each time the AI (Claude Code) was wrong or corrected. Written when it happens. Real events only.
+
+## 2026-12-13 · Setup
+
+1. **Renamed a file without asking.** Asked for `agents.md`, made `AGENTS.md`.
+   Noticed: its own reply. Done: kept it; AGENTS.md now says ask, don't assume.
+2. **Kept asking to commit.**
+   Noticed: candidate. Done: rule in AGENTS.md §0.4 and in the tool's memory.
+3. **Made up an example for this log.** Claimed it "nearly used the triage role fix". It never did.
+   Noticed: while writing this log. Done: AGENTS.md allows real events only.
+4. **Wrote too much.** The `.md` files were wordy.
+   Noticed: candidate. Done: writing rule in AGENTS.md §0.2; files rewritten.
+
+## Not yet verified
+
+Move to an entry above if wrong; delete once confirmed.
+
+- DEV-103 cause (stale responses + StrictMode). Not reproduced.
+- Tailwind v4 `hover:` applies only on hover devices. Not checked in the built CSS.
+- Mock answers `forbidden` when Admin sets a limit. Read in code, not seen in the app.
