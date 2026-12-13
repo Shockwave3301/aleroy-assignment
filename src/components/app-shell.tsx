@@ -9,7 +9,6 @@ import { UserSwitcher } from "@/components/user-switcher";
 import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 import { cn } from "@/lib/cn";
-import { roleLabel } from "@/lib/roles";
 
 const NAV = [
   { to: "/keys", label: shellCopy.nav.keys, Icon: KeyRoundIcon, enabled: true },
@@ -58,7 +57,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 md:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate text-sm font-medium">{session.organization.name}</span>
-            <Badge>{roleLabel(session.role)}</Badge>
+            <Badge>{session.role_label}</Badge>
           </div>
           <div className="flex items-center gap-2">
             <UserSwitcher currentUserId={session.user.id} />

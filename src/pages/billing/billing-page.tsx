@@ -29,9 +29,9 @@ const copy = {
 const STATUS_TONE = { succeeded: "success", refunded: "warning", failed: "danger" } as const;
 
 export function BillingPage() {
-  const session = useSession();
+  const { permissions } = useSession();
 
-  if (session.role !== "owner") {
+  if (!permissions.billing_view) {
     return (
       <>
         <PageHeader title={copy.title} description={copy.description} />

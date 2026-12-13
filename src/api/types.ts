@@ -1,4 +1,4 @@
-// Hand-written from contract/openapi.yaml (v1.4).
+// Hand-written from contract/openapi.yaml (v1.7.0).
 
 export interface UserRef {
   id: string;
@@ -6,10 +6,20 @@ export interface UserRef {
   email?: string;
 }
 
+export interface Permissions {
+  keys_create: boolean;
+  keys_update: boolean;
+  keys_revoke: boolean;
+  members_invite: boolean;
+  billing_view: boolean;
+}
+
 export interface Session {
   user: UserRef;
   organization: { id: string; name: string };
   role: string;
+  role_label: string;
+  permissions: Permissions;
 }
 
 export interface ApiKey {
@@ -50,6 +60,7 @@ export interface Member {
   name: string;
   email: string;
   role: string;
+  role_label: string;
   joined_at: string;
 }
 

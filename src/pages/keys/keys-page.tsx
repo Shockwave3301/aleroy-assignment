@@ -15,15 +15,12 @@ import { RevokeKeyDialog } from "./revoke-key-dialog";
 import { useKeys } from "./use-keys";
 
 export function KeysPage() {
-  const session = useSession();
+  const { permissions } = useSession();
   const [search, setSearch] = useState("");
   const { state, reload, loadMore, replaceKey } = useKeys(search);
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<ApiKey | null>(null);
   const [revoking, setRevoking] = useState<ApiKey | null>(null);
-
-  const canCreate = session.role === "owner";
-  const canManage = session.role === "owner" || session.role === "admin";
 
   return (
     <>
@@ -31,7 +28,7 @@ export function KeysPage() {
         title={keysCopy.title}
         description={keysCopy.description}
         action={
-          canCreate ? (
+          permissions.keys_create ? (
             <Button onClick={() => setCreating(true)}>
               <PlusIcon aria-hidden="true" />
               {keysCopy.create}
@@ -71,7 +68,13 @@ export function KeysPage() {
 
       {state.status === "ready" && state.items.length > 0 ? (
         <>
-          <KeysTable keys={state.items} canManage={canManage} onRename={setRenaming} onRevoke={setRevoking} />
+          <KeysTable
+            keys={state.items}
+            canRename={permissions.keys_update}
+            canRevoke={permissions.keys_revoke}
+            onRename={setRenaming}
+            onRevoke={setRevoking}
+          />
           {state.nextCursor ? (
             <div className="mt-4 flex justify-center">
               <Button variant="outline" disabled={state.loadingMore} onClick={loadMore}>

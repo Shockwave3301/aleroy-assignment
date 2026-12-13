@@ -6,7 +6,6 @@ import { TableSkeleton } from "@/components/ui/skeleton";
 import { Table, Td, Th } from "@/components/ui/table";
 import { useResource } from "@/hooks/use-resource";
 import { formatDate } from "@/lib/dates";
-import { roleLabel } from "@/lib/roles";
 
 const copy = {
   title: "Members",
@@ -42,7 +41,7 @@ export function MembersPage() {
                 <Td className="whitespace-nowrap font-medium">{member.name}</Td>
                 <Td className="text-muted-foreground">{member.email}</Td>
                 <Td>
-                  <Badge>{roleLabel(member.role)}</Badge>
+                  <Badge>{member.role_label}</Badge>
                 </Td>
                 <Td className="whitespace-nowrap">{formatDate(member.joined_at)}</Td>
               </tr>

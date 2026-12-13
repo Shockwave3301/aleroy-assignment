@@ -7,13 +7,15 @@ import { keysCopy } from "./keys.copy";
 
 interface KeysTableProps {
   keys: ApiKey[];
-  canManage: boolean;
+  canRename: boolean;
+  canRevoke: boolean;
   onRename: (key: ApiKey) => void;
   onRevoke: (key: ApiKey) => void;
 }
 
-export function KeysTable({ keys, canManage, onRename, onRevoke }: KeysTableProps) {
+export function KeysTable({ keys, canRename, canRevoke, onRename, onRevoke }: KeysTableProps) {
   const { columns } = keysCopy;
+  const showActions = canRename || canRevoke;
 
   return (
     <Table>
@@ -25,7 +27,7 @@ export function KeysTable({ keys, canManage, onRename, onRevoke }: KeysTableProp
           <Th>{columns.created}</Th>
           <Th>{columns.lastUsed}</Th>
           <Th>{columns.status}</Th>
-          {canManage ? <Th className="text-right">{columns.actions}</Th> : null}
+          {showActions ? <Th className="text-right">{columns.actions}</Th> : null}
         </tr>
       </thead>
       <tbody>
@@ -41,28 +43,16 @@ export function KeysTable({ keys, canManage, onRename, onRevoke }: KeysTableProp
             <Td>
               <Badge tone={key.status === "active" ? "success" : "neutral"}>{keysCopy.status[key.status]}</Badge>
             </Td>
-            {canManage ? (
+            {showActions ? (
               <Td className="whitespace-nowrap text-right">
                 {key.status === "active" ? (
-                  <>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label={keysCopy.renameLabel(key.name)}
-                      onClick={() => onRename(key)}
-                    >
-                      {keysCopy.rename}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-destructive"
-                      aria-label={keysCopy.revokeLabel(key.name)}
-                      onClick={() => onRevoke(key)}
-                    >
-                      {keysCopy.revoke}
-                    </Button>
-                  </>
+                  <KeyActions
+                    apiKey={key}
+                    canRename={canRename}
+                    canRevoke={canRevoke}
+                    onRename={onRename}
+                    onRevoke={onRevoke}
+                  />
                 ) : null}
               </Td>
             ) : null}
@@ -70,5 +60,41 @@ export function KeysTable({ keys, canManage, onRename, onRevoke }: KeysTableProp
         ))}
       </tbody>
     </Table>
+  );
+}
+
+interface KeyActionsProps {
+  apiKey: ApiKey;
+  canRename: boolean;
+  canRevoke: boolean;
+  onRename: (key: ApiKey) => void;
+  onRevoke: (key: ApiKey) => void;
+}
+
+function KeyActions({ apiKey, canRename, canRevoke, onRename, onRevoke }: KeyActionsProps) {
+  return (
+    <>
+      {canRename ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={keysCopy.renameLabel(apiKey.name)}
+          onClick={() => onRename(apiKey)}
+        >
+          {keysCopy.rename}
+        </Button>
+      ) : null}
+      {canRevoke ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-destructive"
+          aria-label={keysCopy.revokeLabel(apiKey.name)}
+          onClick={() => onRevoke(apiKey)}
+        >
+          {keysCopy.revoke}
+        </Button>
+      ) : null}
+    </>
   );
 }
