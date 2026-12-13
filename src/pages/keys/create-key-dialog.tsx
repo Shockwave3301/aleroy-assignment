@@ -24,6 +24,7 @@ export function CreateKeyDialog({ onClose, onCreated }: CreateKeyDialogProps) {
   const [nameError, setNameError] = useState<string | undefined>();
   const [formError, setFormError] = useState<string | null>(null);
   const [created, setCreated] = useState<ApiKeyWithSecret | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
   // The name the current attempt sent, and its Idempotency-Key.
   const attempt = useRef<{ name: string; key: string } | null>(null);
 
@@ -59,12 +60,20 @@ export function CreateKeyDialog({ onClose, onCreated }: CreateKeyDialogProps) {
   if (created) {
     return (
       <Dialog open onOpenChange={onClose} title={copy.createdTitle} description={copy.createdDescription}>
-        <p className="text-sm font-medium">{copy.secretLabel}</p>
-        <div className="mt-2 flex items-center gap-2">
-          <code className="min-w-0 flex-1 break-all rounded-control bg-muted px-3 py-2 font-mono text-xs">
-            {created.secret}
-          </code>
-          <CopyButton value={created.secret} label={copy.copy} copiedLabel={copy.copied} />
+        <div className="space-y-2">
+          <p className="text-sm font-medium">{copy.secretLabel}</p>
+          <div className="flex items-center gap-2">
+            <code className="min-w-0 flex-1 select-all break-all rounded-control bg-muted px-3 py-2 font-mono text-xs">
+              {created.secret}
+            </code>
+            <CopyButton
+              value={created.secret}
+              label={copy.copy}
+              copiedLabel={copy.copied}
+              onCopyFailed={() => setCopyError(copy.copyFailed)}
+            />
+          </div>
+          <FormError message={copyError} />
         </div>
         <DialogFooter>
           <Button onClick={onClose}>{copy.done}</Button>

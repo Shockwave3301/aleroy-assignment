@@ -103,7 +103,7 @@ After the tickets. Ask before starting each. One commit + test each; one line in
 - [x] **Idempotency key kept after a name change** (`create-key-dialog.tsx`). After a `network`
       failure, an edited name is retried with the old key; the server returns the first key,
       old name. New key when the name changes.
-- [ ] **Copy fails silently** (`copy-button.tsx`). Rejected `clipboard.writeText` is not caught,
+- [x] **Copy fails silently** (`copy-button.tsx`). Rejected `clipboard.writeText` is not caught,
       on the only screen with the secret. Catch it; show a message.
 - [ ] **Theme applied late.** `useTheme` is in `AppShell`, mounted after `/v1/session`.
       Loading and error screens are always light. Apply before first render.

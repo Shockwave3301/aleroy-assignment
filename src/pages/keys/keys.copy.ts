@@ -47,6 +47,7 @@ export const keysCopy = {
     secretLabel: "Your new API key",
     copy: "Copy",
     copied: "Copied",
+    copyFailed: "Couldn't copy. Select the key and copy it yourself.",
     done: "Done",
   },
   editDialog: {

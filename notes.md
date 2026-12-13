@@ -63,6 +63,9 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
   an edited name reused the key; the API returned the first key, old name. Now the key belongs to the name sent.
   Found: reading `submit` and the contract (`IdempotencyKey`: new attempt, new key). Checked: e2e, both brands:
   same name after a lost response creates one key; another name creates a key with that name.
+- **Copy failed silently** (`copy-button.tsx`). A refused `clipboard.writeText` (no permission, page not secure)
+  was an unhandled rejection, on the only screen with the secret. Now the dialog says so; a click on the key selects it all.
+  Found: reading `CopyButton`. Checked: e2e stubs `writeText` to reject and expects the message.
 
 ---
 

@@ -59,6 +59,21 @@ test.describe("API keys", () => {
     await expect(keyRows(page).first()).toContainText("reporting-job");
   });
 
+  test("tells the user when the browser refuses to copy the secret", async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new DOMException("Write permission denied.", "NotAllowedError"));
+    });
+    await page.goto("/keys");
+    await page.getByRole("button", { name: "Create key" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Name").fill("reporting-job");
+    await dialog.getByRole("button", { name: "Create key" }).click();
+    await dialog.getByRole("button", { name: "Copy" }).click();
+
+    await expect(dialog.getByRole("alert")).toHaveText("Couldn't copy. Select the key and copy it yourself.");
+  });
+
   test("a retry after a lost response creates the key once", async ({ page }) => {
     await loseFirstCreateResponse(page);
     await page.goto("/keys");

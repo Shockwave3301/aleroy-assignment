@@ -2,11 +2,24 @@ import { CheckIcon, CopyIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useResetAfter } from "@/hooks/use-reset-after";
 
-export function CopyButton({ value, label, copiedLabel }: { value: string; label: string; copiedLabel: string }) {
+interface CopyButtonProps {
+  value: string;
+  label: string;
+  copiedLabel: string;
+  /** The browser refused the clipboard: no permission, or the page is not secure. */
+  onCopyFailed: () => void;
+}
+
+export function CopyButton({ value, label, copiedLabel, onCopyFailed }: CopyButtonProps) {
   const [copied, markCopied] = useResetAfter(2000);
 
   async function copy() {
-    await navigator.clipboard.writeText(value);
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      onCopyFailed();
+      return;
+    }
     markCopied();
   }
 
