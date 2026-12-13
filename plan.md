@@ -111,6 +111,9 @@ After the tickets. Ask before starting each. One commit + test each; one line in
 - [x] **Dialogs close while their request runs** (`create-key-dialog.tsx`, `edit-key-dialog.tsx`, `revoke-key-dialog.tsx`).
       Cancel, Escape and outside click work during "Creating…": the key is created, the list reloads, the secret
       is never shown. "Cancel" during "Revoking…" still revokes. Block closing while submitting.
+- [x] **Load more during a pending search mixes two searches** (`use-keys.ts`). `loadMore` sends the new search
+      with the old search's cursor (`?search=key-&cursor=20`). Seen with 30 keys: key-01…10 + key-21…30;
+      key-11…20 never shown. Keep the search in the ready state; Load more only when it matches.
 
 ### P2 · Rough edges
 

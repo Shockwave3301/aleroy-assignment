@@ -16,14 +16,14 @@ async function loseFirstCreateResponse(page: Page) {
 }
 
 /** Holds the first matching request until `release()` is called, so its dialog stays in the submitting state. */
-async function holdRequest(page: Page, method: string, matchesPath: (pathname: string) => boolean) {
+async function holdRequest(page: Page, method: string, matches: (url: URL) => boolean) {
   let release = () => {};
   const released = new Promise<void>((resolve) => {
     release = resolve;
   });
   let held = false;
   await page.route(
-    (url) => matchesPath(url.pathname),
+    matches,
     async (route) => {
       if (held || route.request().method() !== method) return route.fallback();
       held = true;
@@ -125,7 +125,7 @@ test.describe("API keys", () => {
   });
 
   test("the Create dialog stays open while the key is created, then shows the secret", async ({ page }) => {
-    const release = await holdRequest(page, "POST", (path) => path === "/api/v1/keys");
+    const release = await holdRequest(page, "POST", (url) => url.pathname === "/api/v1/keys");
     await page.goto("/keys");
     await page.getByRole("button", { name: "Create key" }).click();
 
@@ -143,7 +143,7 @@ test.describe("API keys", () => {
   });
 
   test("the Edit dialog stays open while it saves", async ({ page }) => {
-    const release = await holdRequest(page, "PATCH", (path) => path.startsWith("/api/v1/keys/"));
+    const release = await holdRequest(page, "PATCH", (url) => url.pathname.startsWith("/api/v1/keys/"));
     await page.goto("/keys");
     await page.getByRole("button", { name: "Edit ci-runner" }).click();
 
@@ -160,7 +160,7 @@ test.describe("API keys", () => {
   });
 
   test("a revoke can't be cancelled once it runs", async ({ page }) => {
-    const release = await holdRequest(page, "POST", (path) => path.endsWith("/revoke"));
+    const release = await holdRequest(page, "POST", (url) => url.pathname.endsWith("/revoke"));
     await page.goto("/keys");
     await page.getByRole("button", { name: "Revoke ci-runner" }).click();
 
@@ -250,6 +250,44 @@ test.describe("API keys", () => {
 
     await expect(keyRows(page)).toHaveCount(1);
     await expect(page.getByRole("cell", { name: "ingest-eu-11", exact: true })).toBeVisible();
+  });
+
+  test("Load more while a new search loads doesn't mix the two searches", async ({ page, request }) => {
+    // 16 new keys + 14 seed keys: three pages, newest first.
+    const created = Array.from({ length: 16 }, (_, index) => `batch-${String(16 - index).padStart(2, "0")}`);
+    for (const name of [...created].reverse()) {
+      const response = await request.post("/api/v1/keys", {
+        headers: { "idempotency-key": crypto.randomUUID() },
+        data: { name },
+      });
+      expect(response.ok()).toBe(true);
+    }
+    await page.goto("/keys");
+    await expect(keyRows(page)).toHaveCount(10);
+    await page.getByRole("button", { name: "Load more" }).click();
+    await expect(keyRows(page)).toHaveCount(20);
+
+    // Every key name has a "-", so this search lists the same 30 keys from page 1 again.
+    const isDashSearch = (url: URL, withCursor: boolean) =>
+      url.pathname === "/api/v1/keys" &&
+      url.searchParams.get("search") === "-" &&
+      url.searchParams.has("cursor") === withCursor;
+    const releaseSearch = await holdRequest(page, "GET", (url) => isDashSearch(url, false));
+    const releaseMixedPage = await holdRequest(page, "GET", (url) => isDashSearch(url, true));
+    await page.getByRole("searchbox", { name: "Search keys" }).fill("-");
+    await page.getByRole("button", { name: "Load more" }).click();
+    releaseSearch();
+    await expect(keyRows(page)).toHaveCount(10);
+    releaseMixedPage();
+
+    await page.getByRole("button", { name: "Load more" }).click();
+    await expect(page.locator("tbody tr td:first-child")).toHaveText([
+      ...created,
+      "ingest-eu-11",
+      "ingest-eu-10",
+      "support-chatbot",
+      "ingest-us-1",
+    ]);
   });
 
   test("search takes at most 40 characters, the API limit", async ({ page }) => {

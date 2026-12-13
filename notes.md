@@ -77,6 +77,10 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
   still revoked. Now `Dialog` takes `busy`: while a request runs, nothing closes it and Cancel is disabled.
   Found: a second AI review pass; confirmed in the dialogs (`onOpenChange={onClose}` while submitting).
   Checked: e2e holds each request: Create, Edit and Revoke stay open, then finish.
+- **Load more mixed two searches** (`use-keys.ts`). While a new search loaded, "Load more" sent it with the old list's
+  cursor: page 1 of the new search, then rows 21–30; rows 11–20 never showed. Now the ready state keeps its search,
+  and Load more runs only when it matches the search box. Found: a second AI review pass; confirmed in `loadMore`.
+  Checked: e2e with 30 keys holds both responses in the bad order; the list ends in the right order.
 
 ---
 
@@ -98,6 +102,7 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 | 2026-12-14 | Create key: new Idempotency-Key when the name changes | the body changed, so it's a new request. Cost: if the lost request did arrive, an extra key exists; it's in the list and can be revoked | candidate |
 | 2026-12-14 | Theme: set in `main.tsx`, not an inline script in `index.html` | reuses `initialTheme()` and its checks. Left: the blank page before the JS runs is still light | candidate |
 | 2026-12-14 | Dialogs: no closing while a request runs | a closed Create dialog loses the secret; a sent request can't be cancelled. Cost: a stalled request keeps the dialog open until the browser gives up (reload works) | candidate |
+| 2026-12-14 | Load more does nothing while a newer search loads | the old cursor can't page the new search; the new results come with their own Load more | candidate |
 
 ## Questions for backend
 

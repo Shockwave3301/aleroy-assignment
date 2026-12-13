@@ -8,6 +8,8 @@ export type KeysState =
   | { status: "error"; message: string }
   | {
       status: "ready";
+      /** The search these rows belong to. A newer search may still be loading. */
+      search: string;
       items: ApiKey[];
       nextCursor: string | null;
       loadingMore: boolean;
@@ -30,6 +32,7 @@ export function useKeys(search: string) {
         if (controller.signal.aborted) return;
         setState({
           status: "ready",
+          search,
           items: page.items,
           nextCursor: page.next_cursor,
           loadingMore: false,
@@ -49,7 +52,8 @@ export function useKeys(search: string) {
   }, []);
 
   const loadMore = useCallback(() => {
-    if (state.status !== "ready" || !state.nextCursor || state.loadingMore) return;
+    // The cursor belongs to the rows on screen. While a newer search loads, it would mix the two searches.
+    if (state.status !== "ready" || !state.nextCursor || state.loadingMore || state.search !== search) return;
     const { signal } = listController.current;
     setState({ ...state, loadingMore: true, loadMoreError: null });
     listKeys({ search, cursor: state.nextCursor }, signal)
