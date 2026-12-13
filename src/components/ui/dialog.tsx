@@ -2,18 +2,19 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+const copy = { close: "Close" };
+
 interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
-  closeLabel?: string;
   /** A request is running: Escape, a click outside and the close button do nothing. */
   busy?: boolean;
   children: ReactNode;
 }
 
-export function Dialog({ open, onOpenChange, title, description, closeLabel = "Close", busy, children }: DialogProps) {
+export function Dialog({ open, onOpenChange, title, description, busy, children }: DialogProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={busy ? undefined : onOpenChange}>
       <DialogPrimitive.Portal>
@@ -30,11 +31,11 @@ export function Dialog({ open, onOpenChange, title, description, closeLabel = "C
           ) : null}
           <div className="mt-4">{children}</div>
           <DialogPrimitive.Close
-            aria-label={closeLabel}
+            aria-label={copy.close}
             disabled={busy}
             className="absolute right-4 top-4 inline-flex size-7 items-center justify-center rounded-control text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
           >
-            <XIcon className="size-4" />
+            <XIcon className="size-4" aria-hidden="true" />
           </DialogPrimitive.Close>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
