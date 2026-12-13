@@ -182,6 +182,14 @@ test.describe("API keys", () => {
     await expect(page.getByRole("cell", { name: "ingest-eu-11", exact: true })).toBeVisible();
   });
 
+  test("search takes at most 40 characters, the API limit", async ({ page }) => {
+    await page.goto("/keys");
+    const search = page.getByRole("searchbox", { name: "Search keys" });
+    await search.fill("x".repeat(45));
+
+    await expect(search).toHaveValue("x".repeat(40));
+  });
+
   test("tells the user when nothing matches", async ({ page }) => {
     await page.goto("/keys");
     await expect(keyRows(page)).toHaveCount(10);

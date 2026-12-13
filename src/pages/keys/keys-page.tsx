@@ -14,6 +14,9 @@ import { KeysTable } from "./keys-table";
 import { RevokeKeyDialog } from "./revoke-key-dialog";
 import { useKeys } from "./use-keys";
 
+// Contract: `search` maxLength 40. No key name is longer, so a longer search can't match.
+const SEARCH_MAX_LENGTH = 40;
+
 export function KeysPage() {
   const { permissions } = useSession();
   const [search, setSearch] = useState("");
@@ -47,6 +50,7 @@ export function KeysPage() {
           className="pl-9"
           aria-label={keysCopy.searchLabel}
           placeholder={keysCopy.searchPlaceholder}
+          maxLength={SEARCH_MAX_LENGTH}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />

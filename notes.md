@@ -69,6 +69,9 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 - **Theme applied late** (`use-theme.ts`, `main.tsx`). Only `AppShell` set `.dark`, and it mounts after `/v1/session`,
   so the loading and error screens were always light. Now `main.tsx` sets the class before the first render.
   Found: `.dark` is set in one place. Checked: e2e `theme.spec.ts` (stored dark theme, session request aborted).
+- **Search had no length limit** (`keys-page.tsx`). Contract: `search` maxLength 40. A longer search breaks the contract;
+  the mock answers 200 with no rows (backend question 7). Now the field takes 40 characters, typed or pasted.
+  Found: contract `listKeys`. Checked: e2e fills 45 characters and expects 40.
 
 ---
 
@@ -116,6 +119,10 @@ Reported, not fixed: the backend is another team's. Each: what the frontend does
    Common practice (IETF Idempotency-Key draft) rejects a changed body with 422.
    - Now: the console sends a new key when the name changes.
    - Then, 422 on mismatch: no frontend change; add a text if the code reaches users.
+7. GET `/v1/keys?search=` with over 40 characters: the contract says max 40; the mock answers 200, no rows.
+   What does the real API answer? If `validation_failed`, the console would show "Check the highlighted fields."
+   - Now: the search field stops at 40 characters, so the console never sends more.
+   - Then: no frontend change.
 
 ## Questions for product
 
