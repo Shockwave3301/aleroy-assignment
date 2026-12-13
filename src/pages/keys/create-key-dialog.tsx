@@ -83,7 +83,7 @@ export function CreateKeyDialog({ onClose, onCreated }: CreateKeyDialogProps) {
   }
 
   return (
-    <Dialog open onOpenChange={onClose} title={copy.title} description={copy.description}>
+    <Dialog open onOpenChange={onClose} title={copy.title} description={copy.description} busy={submitting}>
       <form noValidate onSubmit={(event) => void submit(event)} className="space-y-3">
         <div className="space-y-1.5">
           <Label htmlFor={nameId}>{copy.nameLabel}</Label>
@@ -100,7 +100,7 @@ export function CreateKeyDialog({ onClose, onCreated }: CreateKeyDialogProps) {
         </div>
         <FormError message={formError} />
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" disabled={submitting} onClick={onClose}>
             {copy.cancel}
           </Button>
           <Button type="submit" disabled={submitting}>

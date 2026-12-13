@@ -108,6 +108,9 @@ After the tickets. Ask before starting each. One commit + test each; one line in
 - [x] **Theme applied late.** `useTheme` is in `AppShell`, mounted after `/v1/session`.
       Loading and error screens are always light. Apply before first render.
 - [x] **Search has no length limit.** Contract max is 40. Add `maxLength={40}`.
+- [x] **Dialogs close while their request runs** (`create-key-dialog.tsx`, `edit-key-dialog.tsx`, `revoke-key-dialog.tsx`).
+      Cancel, Escape and outside click work during "Creating…": the key is created, the list reloads, the secret
+      is never shown. "Cancel" during "Revoking…" still revokes. Block closing while submitting.
 
 ### P2 · Rough edges
 

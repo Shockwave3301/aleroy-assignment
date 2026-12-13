@@ -15,6 +15,25 @@ async function loseFirstCreateResponse(page: Page) {
   );
 }
 
+/** Holds the first matching request until `release()` is called, so its dialog stays in the submitting state. */
+async function holdRequest(page: Page, method: string, matchesPath: (pathname: string) => boolean) {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let held = false;
+  await page.route(
+    (url) => matchesPath(url.pathname),
+    async (route) => {
+      if (held || route.request().method() !== method) return route.fallback();
+      held = true;
+      await released;
+      await route.continue();
+    },
+  );
+  return release;
+}
+
 test.describe("API keys", () => {
   test("shows the first page and loads the rest", async ({ page }) => {
     await page.goto("/keys");
@@ -103,6 +122,57 @@ test.describe("API keys", () => {
     await dialog.getByRole("button", { name: "Done" }).click();
 
     await expect(keyRows(page).first()).toContainText("reporting-job-eu");
+  });
+
+  test("the Create dialog stays open while the key is created, then shows the secret", async ({ page }) => {
+    const release = await holdRequest(page, "POST", (path) => path === "/api/v1/keys");
+    await page.goto("/keys");
+    await page.getByRole("button", { name: "Create key" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Name").fill("reporting-job");
+    await dialog.getByRole("button", { name: "Create key" }).click();
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Close" })).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await page.mouse.click(5, 5);
+    await expect(dialog.getByRole("button", { name: "Creating…" })).toBeVisible();
+
+    release();
+    await expect(dialog.getByRole("heading", { name: "Key created" })).toBeVisible();
+  });
+
+  test("the Edit dialog stays open while it saves", async ({ page }) => {
+    const release = await holdRequest(page, "PATCH", (path) => path.startsWith("/api/v1/keys/"));
+    await page.goto("/keys");
+    await page.getByRole("button", { name: "Edit ci-runner" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Name").fill("ci-runner-linux");
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(dialog.getByRole("button", { name: "Saving…" })).toBeVisible();
+
+    release();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("cell", { name: "ci-runner-linux", exact: true })).toBeVisible();
+  });
+
+  test("a revoke can't be cancelled once it runs", async ({ page }) => {
+    const release = await holdRequest(page, "POST", (path) => path.endsWith("/revoke"));
+    await page.goto("/keys");
+    await page.getByRole("button", { name: "Revoke ci-runner" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Revoke key" }).click();
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(dialog.getByRole("button", { name: "Revoking…" })).toBeVisible();
+
+    release();
+    await expect(dialog).toBeHidden();
+    await expect(keyRows(page).filter({ hasText: "ci-runner" })).toContainText("Revoked");
   });
 
   test("rejects a name that an active key already has", async ({ page }) => {

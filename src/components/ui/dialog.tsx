@@ -8,12 +8,14 @@ interface DialogProps {
   title: string;
   description?: string;
   closeLabel?: string;
+  /** A request is running: Escape, a click outside and the close button do nothing. */
+  busy?: boolean;
   children: ReactNode;
 }
 
-export function Dialog({ open, onOpenChange, title, description, closeLabel = "Close", children }: DialogProps) {
+export function Dialog({ open, onOpenChange, title, description, closeLabel = "Close", busy, children }: DialogProps) {
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+    <DialogPrimitive.Root open={open} onOpenChange={busy ? undefined : onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-foreground/40" />
         <DialogPrimitive.Content
@@ -29,7 +31,8 @@ export function Dialog({ open, onOpenChange, title, description, closeLabel = "C
           <div className="mt-4">{children}</div>
           <DialogPrimitive.Close
             aria-label={closeLabel}
-            className="absolute right-4 top-4 inline-flex size-7 items-center justify-center rounded-control text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+            disabled={busy}
+            className="absolute right-4 top-4 inline-flex size-7 items-center justify-center rounded-control text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
           >
             <XIcon className="size-4" />
           </DialogPrimitive.Close>

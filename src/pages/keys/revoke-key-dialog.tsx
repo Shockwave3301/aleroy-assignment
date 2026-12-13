@@ -31,10 +31,16 @@ export function RevokeKeyDialog({ apiKey, onClose, onRevoked }: RevokeKeyDialogP
   }
 
   return (
-    <Dialog open onOpenChange={onClose} title={copy.title(apiKey.name)} description={copy.description}>
+    <Dialog
+      open
+      onOpenChange={onClose}
+      title={copy.title(apiKey.name)}
+      description={copy.description}
+      busy={submitting}
+    >
       <FormError message={formError} />
       <DialogFooter>
-        <Button variant="outline" onClick={onClose}>
+        <Button variant="outline" disabled={submitting} onClick={onClose}>
           {copy.cancel}
         </Button>
         <Button variant="destructive" disabled={submitting} onClick={() => void revoke()}>

@@ -72,6 +72,11 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 - **Search had no length limit** (`keys-page.tsx`). Contract: `search` maxLength 40. A longer search breaks the contract;
   the mock answers 200 with no rows (backend question 7). Now the field takes 40 characters, typed or pasted.
   Found: contract `listKeys`. Checked: e2e fills 45 characters and expects 40.
+- **Dialogs closed while their request ran** (`ui/dialog.tsx`, the three key dialogs). Cancel, Escape, a click outside
+  and the close button worked during "Creating…": the key was created, its secret never shown. Cancel during "Revoking…"
+  still revoked. Now `Dialog` takes `busy`: while a request runs, nothing closes it and Cancel is disabled.
+  Found: a second AI review pass; confirmed in the dialogs (`onOpenChange={onClose}` while submitting).
+  Checked: e2e holds each request: Create, Edit and Revoke stay open, then finish.
 
 ---
 
@@ -92,6 +97,7 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 | 2026-12-14 | Load more error: text above the button; the same button retries | one control; no second "Try again" | candidate |
 | 2026-12-14 | Create key: new Idempotency-Key when the name changes | the body changed, so it's a new request. Cost: if the lost request did arrive, an extra key exists; it's in the list and can be revoked | candidate |
 | 2026-12-14 | Theme: set in `main.tsx`, not an inline script in `index.html` | reuses `initialTheme()` and its checks. Left: the blank page before the JS runs is still light | candidate |
+| 2026-12-14 | Dialogs: no closing while a request runs | a closed Create dialog loses the secret; a sent request can't be cancelled. Cost: a stalled request keeps the dialog open until the browser gives up (reload works) | candidate |
 
 ## Questions for backend
 
