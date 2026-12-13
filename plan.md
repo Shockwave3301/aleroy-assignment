@@ -54,14 +54,14 @@ Role ids differ per brand (Brickyard: `maintainer`, `member`, `auditor`), and De
 Same bug in `canManage`, the Billing page and `roleLabel()`.
 
 **Steps:**
-- [ ] Reproduce as `u_adam`, then check every demo user on both brands.
-- [ ] `types.ts`: add `Session.role_label`, `Session.permissions`, `Member.role_label`; fix the "v1.4" comment.
-- [ ] Keys page: Create ← `keys_create`, Rename ← `keys_update`, Revoke ← `keys_revoke`.
+- [x] Reproduce as `u_adam`, then check every demo user on both brands.
+- [x] `types.ts`: add `Session.role_label`, `Session.permissions`, `Member.role_label`; fix the "v1.4" comment.
+- [x] Keys page: Create ← `keys_create`, Rename ← `keys_update`, Revoke ← `keys_revoke`.
       Actions column only if the user has one of them.
-- [ ] Billing page: `role !== "owner"` → `!permissions.billing_view`.
-- [ ] Header badge and Members page: use `role_label`; delete `src/lib/roles.ts`.
-- [ ] e2e with `signInAs` per brand: Adam and Marco can create; Victor and Arlo see no actions.
-- [ ] `notes.md`: QA checked Polarfox only; Developer/Member were blocked too.
+- [x] Billing page: `role !== "owner"` → `!permissions.billing_view`.
+- [x] Header badge and Members page: use `role_label`; delete `src/lib/roles.ts`.
+- [x] e2e with `signInAs` per brand: Adam and Marco can create; Victor and Arlo see no actions.
+- [x] `notes.md`: QA checked Polarfox only; Developer/Member were blocked too.
 
 ---
 

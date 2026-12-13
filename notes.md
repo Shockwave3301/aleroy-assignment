@@ -19,10 +19,20 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 
 ## DEV-101 · Admin can't create an API key
 
-- Cause:
-- How found:
+- Cause: `types.ts` was written from contract v1.4, without `permissions` and `role_label`.
+  So the app branched on role ids, which the contract forbids:
+  - Keys: Create for `owner` only; Rename/Revoke for `owner` or `admin`.
+  - Billing: `owner` only. Badges: `roleLabel()` knew Polarfox ids only (Brickyard showed `maintainer`).
+- Fix: types per v1.7.0. Create ← `keys_create`, Rename ← `keys_update`, Revoke ← `keys_revoke`,
+  Billing ← `billing_view`. Badges show `role_label`. `src/lib/roles.ts` deleted.
+- How found: contract `Session.role` text; `/v1/session` for all 8 demo users (curl); role checks in code.
 - Where the ticket was wrong:
-- How checked:
+  - Not a one-line fix. Adding `admin` leaves 3 more users blocked from creating keys:
+    Dana (Developer), Mina (Member), Marco (Maintainer, also no Rename/Revoke).
+  - Checked on Polarfox only. Brickyard role ids differ, so every non-owner there had no key actions.
+- Same change on both brands: it reads the session, no brand flag.
+- How checked: `e2e/permissions.spec.ts`, both brands: full, create-only and no-permission users; Billing as Admin.
+  Runs in the final `npm run check`.
 
 ## DEV-102 · Spend limit per key
 
@@ -44,6 +54,7 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 | 2026-12-13 | New code follows the repo's style | consistent diff | candidate |
 | 2026-12-13 | DEV-103: run `keys.spec.ts` during the ticket (exception to AGENTS.md §0.3) | "before" numbers need the unfixed code | candidate |
 | 2026-12-13 | DEV-103: no debounce | aborting fixes correctness; debounce only saves requests | candidate |
+| 2026-12-13 | DEV-101: gate on `permissions` only, no brand flag | contract forbids role ids; behaviour comes from the session | candidate |
 
 ## Questions for backend
 
