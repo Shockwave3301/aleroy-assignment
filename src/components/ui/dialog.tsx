@@ -17,7 +17,7 @@ export function Dialog({ open, onOpenChange, title, description, closeLabel = "C
   return (
     <DialogPrimitive.Root open={open} onOpenChange={busy ? undefined : onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-foreground/40" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-overlay" />
         <DialogPrimitive.Content
           {...(description ? {} : { "aria-describedby": undefined })}
           className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-surface border border-border bg-card p-6 shadow-lg focus:outline-none"

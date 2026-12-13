@@ -29,6 +29,7 @@
   --color-warning: var(--warning);
   --color-sidebar: var(--sidebar);
   --color-brand-mark: var(--brand-mark);
+  --color-overlay: var(--overlay);
   --radius-control: var(--radius);
   --radius-surface: calc(var(--radius) + 4px);
   --font-sans: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
@@ -49,6 +50,7 @@
   --success: #1b7a43;
   --warning: #a15c00;
   --sidebar: #f7f8fa;
+  --overlay: rgb(22 24 29 / 40%);
   --radius: 6px;
   --font-brand: "Inter";
   color-scheme: light;
@@ -69,6 +71,7 @@
   --success: #5fce8d;
   --warning: #f0b35a;
   --sidebar: #14171c;
+  --overlay: rgb(0 0 0 / 60%);
   color-scheme: dark;
 }
 
