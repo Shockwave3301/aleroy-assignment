@@ -59,6 +59,10 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 - **Load more error wiped the list** (`use-keys.ts`). A failed page replaced all rows with the page error;
   "Try again" reloaded page 1. Now the rows stay, the error shows above "Load more", and the button retries.
   Found: reading `loadMore`. Checked: e2e `keeps the loaded rows when Load more fails` (aborts the cursor request).
+- **Idempotency key kept after a name change** (`create-key-dialog.tsx`). After a lost response, a retry with
+  an edited name reused the key; the API returned the first key, old name. Now the key belongs to the name sent.
+  Found: reading `submit` and the contract (`IdempotencyKey`: new attempt, new key). Checked: e2e, both brands:
+  same name after a lost response creates one key; another name creates a key with that name.
 
 ---
 
@@ -77,6 +81,7 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 | 2026-12-13 | DEV-102: "Rename" → "Edit" on both brands | dialog now edits more than the name; no brand branch | candidate |
 | 2026-12-13 | DEV-102: input takes `$` and `1,000`; client checks format, server checks range | prefill reuses `formatNanoUsd`; one source for the range | candidate |
 | 2026-12-14 | Load more error: text above the button; the same button retries | one control; no second "Try again" | candidate |
+| 2026-12-14 | Create key: new Idempotency-Key when the name changes | the body changed, so it's a new request. Cost: if the lost request did arrive, an extra key exists; it's in the list and can be revoked | candidate |
 
 ## Questions for backend
 
@@ -100,6 +105,10 @@ Reported, not fixed: the backend is another team's. Each: what the frontend does
 5. Key names are unique case-insensitively. The contract doesn't say so.
    - Now: the server answers `key_name_taken`; we show its text.
    - Then: contract text only. No frontend change.
+6. POST `/v1/keys` with a used Idempotency-Key and another name returns the first key (201), old name.
+   Common practice (IETF Idempotency-Key draft) rejects a changed body with 422.
+   - Now: the console sends a new key when the name changes.
+   - Then, 422 on mismatch: no frontend change; add a text if the code reaches users.
 
 ## Questions for product
 

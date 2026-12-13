@@ -1,4 +1,19 @@
+import type { Page } from "@playwright/test";
 import { expect, keyRows, test } from "./support";
+
+/** The first "Create key" request reaches the server, but the browser gets a network error. */
+async function loseFirstCreateResponse(page: Page) {
+  let lost = false;
+  await page.route(
+    (url) => url.pathname === "/api/v1/keys",
+    async (route) => {
+      if (lost || route.request().method() !== "POST") return route.fallback();
+      lost = true;
+      await route.fetch();
+      await route.abort();
+    },
+  );
+}
 
 test.describe("API keys", () => {
   test("shows the first page and loads the rest", async ({ page }) => {
@@ -42,6 +57,37 @@ test.describe("API keys", () => {
     await dialog.getByRole("button", { name: "Done" }).click();
 
     await expect(keyRows(page).first()).toContainText("reporting-job");
+  });
+
+  test("a retry after a lost response creates the key once", async ({ page }) => {
+    await loseFirstCreateResponse(page);
+    await page.goto("/keys");
+    await page.getByRole("button", { name: "Create key" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Name").fill("reporting-job");
+    await dialog.getByRole("button", { name: "Create key" }).click();
+    await expect(dialog.getByRole("alert")).toHaveText("Can't reach the server. Check your connection.");
+    await dialog.getByRole("button", { name: "Create key" }).click();
+    await dialog.getByRole("button", { name: "Done" }).click();
+
+    await expect(page.getByRole("cell", { name: "reporting-job", exact: true })).toHaveCount(1);
+  });
+
+  test("a retry with another name after a lost response creates a key with that name", async ({ page }) => {
+    await loseFirstCreateResponse(page);
+    await page.goto("/keys");
+    await page.getByRole("button", { name: "Create key" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Name").fill("reporting-job");
+    await dialog.getByRole("button", { name: "Create key" }).click();
+    await expect(dialog.getByRole("alert")).toHaveText("Can't reach the server. Check your connection.");
+    await dialog.getByLabel("Name").fill("reporting-job-eu");
+    await dialog.getByRole("button", { name: "Create key" }).click();
+    await dialog.getByRole("button", { name: "Done" }).click();
+
+    await expect(keyRows(page).first()).toContainText("reporting-job-eu");
   });
 
   test("rejects a name that an active key already has", async ({ page }) => {

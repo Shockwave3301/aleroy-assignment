@@ -14,7 +14,7 @@ export function listKeys(
 
 /**
  * `idempotencyKey` identifies one attempt to create a key. Send the same value
- * when the user retries after a failed or lost request.
+ * only to retry the same name after a lost request.
  */
 export function createKey(name: string, idempotencyKey: string): Promise<ApiKeyWithSecret> {
   return request<ApiKeyWithSecret>("/v1/keys", {

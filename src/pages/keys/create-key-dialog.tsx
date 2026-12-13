@@ -24,7 +24,14 @@ export function CreateKeyDialog({ onClose, onCreated }: CreateKeyDialogProps) {
   const [nameError, setNameError] = useState<string | undefined>();
   const [formError, setFormError] = useState<string | null>(null);
   const [created, setCreated] = useState<ApiKeyWithSecret | null>(null);
-  const attemptKey = useRef(crypto.randomUUID());
+  // The name the current attempt sent, and its Idempotency-Key.
+  const attempt = useRef<{ name: string; key: string } | null>(null);
+
+  // Another name is another request: with the old key, the API returns the first key, old name included.
+  function attemptKeyFor(keyName: string): string {
+    if (attempt.current?.name !== keyName) attempt.current = { name: keyName, key: crypto.randomUUID() };
+    return attempt.current.key;
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -32,14 +39,14 @@ export function CreateKeyDialog({ onClose, onCreated }: CreateKeyDialogProps) {
     setNameError(undefined);
     setFormError(null);
     try {
-      setCreated(await createKey(name, attemptKey.current));
+      setCreated(await createKey(name, attemptKeyFor(name)));
       onCreated();
     } catch (error) {
       // A definite answer from the server ends the attempt. The key is kept
       // only when we can't tell whether the request arrived, so that a retry
       // can't create a second key.
       const lost = error instanceof ApiError && error.code === "network";
-      if (!lost) attemptKey.current = crypto.randomUUID();
+      if (!lost) attempt.current = null;
 
       const field = error instanceof ApiError ? fieldMessage(error.fields.name) : undefined;
       if (field) setNameError(field);

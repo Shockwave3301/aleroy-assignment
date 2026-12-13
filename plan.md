@@ -100,7 +100,7 @@ After the tickets. Ask before starting each. One commit + test each; one line in
 ### P1 · Bugs a customer can hit
 
 - [x] **Load more error wipes the list** (`use-keys.ts`). Keep rows; show error + retry by the button.
-- [ ] **Idempotency key kept after a name change** (`create-key-dialog.tsx`). After a `network`
+- [x] **Idempotency key kept after a name change** (`create-key-dialog.tsx`). After a `network`
       failure, an edited name is retried with the old key; the server returns the first key,
       old name. New key when the name changes.
 - [ ] **Copy fails silently** (`copy-button.tsx`). Rejected `clipboard.writeText` is not caught,
