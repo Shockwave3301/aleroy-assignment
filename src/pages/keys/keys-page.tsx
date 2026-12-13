@@ -2,7 +2,7 @@ import { PlusIcon, SearchIcon } from "lucide-react";
 import { useState } from "react";
 import type { ApiKey } from "@/api/types";
 import { PageHeader } from "@/components/page-header";
-import { EmptyState, ErrorState } from "@/components/states";
+import { EmptyState, ErrorState, FormError } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TableSkeleton } from "@/components/ui/skeleton";
@@ -76,7 +76,8 @@ export function KeysPage() {
             onRevoke={setRevoking}
           />
           {state.nextCursor ? (
-            <div className="mt-4 flex justify-center">
+            <div className="mt-4 flex flex-col items-center gap-2 text-center">
+              <FormError message={state.loadMoreError} />
               <Button variant="outline" disabled={state.loadingMore} onClick={loadMore}>
                 {keysCopy.loadMore}
               </Button>

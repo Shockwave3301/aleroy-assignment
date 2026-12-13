@@ -6,7 +6,14 @@ import { errorMessage } from "@/lib/error-messages";
 export type KeysState =
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "ready"; items: ApiKey[]; nextCursor: string | null; loadingMore: boolean };
+  | {
+      status: "ready";
+      items: ApiKey[];
+      nextCursor: string | null;
+      loadingMore: boolean;
+      /** Why the last "Load more" failed. The loaded rows stay. */
+      loadMoreError: string | null;
+    };
 
 export function useKeys(search: string) {
   const [state, setState] = useState<KeysState>({ status: "loading" });
@@ -21,7 +28,13 @@ export function useKeys(search: string) {
     listKeys({ search }, controller.signal)
       .then((page) => {
         if (controller.signal.aborted) return;
-        setState({ status: "ready", items: page.items, nextCursor: page.next_cursor, loadingMore: false });
+        setState({
+          status: "ready",
+          items: page.items,
+          nextCursor: page.next_cursor,
+          loadingMore: false,
+          loadMoreError: null,
+        });
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
@@ -38,7 +51,7 @@ export function useKeys(search: string) {
   const loadMore = useCallback(() => {
     if (state.status !== "ready" || !state.nextCursor || state.loadingMore) return;
     const { signal } = listController.current;
-    setState({ ...state, loadingMore: true });
+    setState({ ...state, loadingMore: true, loadMoreError: null });
     listKeys({ search, cursor: state.nextCursor }, signal)
       .then((page) => {
         if (signal.aborted) return;
@@ -50,7 +63,11 @@ export function useKeys(search: string) {
       })
       .catch((error: unknown) => {
         if (signal.aborted) return;
-        setState({ status: "error", message: errorMessage(error) });
+        setState((current) =>
+          current.status === "ready"
+            ? { ...current, loadingMore: false, loadMoreError: errorMessage(error) }
+            : current,
+        );
       });
   }, [search, state]);
 

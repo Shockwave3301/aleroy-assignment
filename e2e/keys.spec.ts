@@ -11,6 +11,24 @@ test.describe("API keys", () => {
     await expect(page.getByRole("button", { name: "Load more" })).toBeHidden();
   });
 
+  test("keeps the loaded rows when Load more fails", async ({ page }) => {
+    await page.route(
+      (url) => url.pathname === "/api/v1/keys" && url.searchParams.has("cursor"),
+      (route) => route.abort(),
+      { times: 1 },
+    );
+    await page.goto("/keys");
+    await expect(keyRows(page)).toHaveCount(10);
+
+    await page.getByRole("button", { name: "Load more" }).click();
+    await expect(page.getByRole("alert")).toHaveText("Can't reach the server. Check your connection.");
+    await expect(keyRows(page)).toHaveCount(10);
+
+    await page.getByRole("button", { name: "Load more" }).click();
+    await expect(keyRows(page)).toHaveCount(14);
+    await expect(page.getByRole("alert")).toBeHidden();
+  });
+
   test("creates a key and shows the secret once", async ({ page }) => {
     await page.goto("/keys");
     await page.getByRole("button", { name: "Create key" }).click();

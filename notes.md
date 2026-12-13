@@ -56,6 +56,10 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 
 (One line each: what, how found, how checked.)
 
+- **Load more error wiped the list** (`use-keys.ts`). A failed page replaced all rows with the page error;
+  "Try again" reloaded page 1. Now the rows stay, the error shows above "Load more", and the button retries.
+  Found: reading `loadMore`. Checked: e2e `keeps the loaded rows when Load more fails` (aborts the cursor request).
+
 ---
 
 ## Decisions
@@ -72,6 +76,7 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 | 2026-12-13 | DEV-102: Brickyard hides field and columns | ticket: Polarfox only | candidate |
 | 2026-12-13 | DEV-102: "Rename" → "Edit" on both brands | dialog now edits more than the name; no brand branch | candidate |
 | 2026-12-13 | DEV-102: input takes `$` and `1,000`; client checks format, server checks range | prefill reuses `formatNanoUsd`; one source for the range | candidate |
+| 2026-12-14 | Load more error: text above the button; the same button retries | one control; no second "Try again" | candidate |
 
 ## Questions for backend
 
