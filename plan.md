@@ -105,7 +105,7 @@ After the tickets. Ask before starting each. One commit + test each; one line in
       old name. New key when the name changes.
 - [x] **Copy fails silently** (`copy-button.tsx`). Rejected `clipboard.writeText` is not caught,
       on the only screen with the secret. Catch it; show a message.
-- [ ] **Theme applied late.** `useTheme` is in `AppShell`, mounted after `/v1/session`.
+- [x] **Theme applied late.** `useTheme` is in `AppShell`, mounted after `/v1/session`.
       Loading and error screens are always light. Apply before first render.
 - [ ] **Search has no length limit.** Contract max is 40. Add `maxLength={40}`.
 

@@ -9,6 +9,11 @@ function initialTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+/** Sets the theme class before the first render, so the loading and error screens use it too. */
+export function applyInitialTheme(): void {
+  document.documentElement.classList.toggle("dark", initialTheme() === "dark");
+}
+
 export function useTheme(): { theme: Theme; toggle: () => void } {
   const [theme, setTheme] = useState<Theme>(initialTheme);
 

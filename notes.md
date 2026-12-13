@@ -66,6 +66,9 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 - **Copy failed silently** (`copy-button.tsx`). A refused `clipboard.writeText` (no permission, page not secure)
   was an unhandled rejection, on the only screen with the secret. Now the dialog says so; a click on the key selects it all.
   Found: reading `CopyButton`. Checked: e2e stubs `writeText` to reject and expects the message.
+- **Theme applied late** (`use-theme.ts`, `main.tsx`). Only `AppShell` set `.dark`, and it mounts after `/v1/session`,
+  so the loading and error screens were always light. Now `main.tsx` sets the class before the first render.
+  Found: `.dark` is set in one place. Checked: e2e `theme.spec.ts` (stored dark theme, session request aborted).
 
 ---
 
@@ -85,6 +88,7 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 | 2026-12-13 | DEV-102: input takes `$` and `1,000`; client checks format, server checks range | prefill reuses `formatNanoUsd`; one source for the range | candidate |
 | 2026-12-14 | Load more error: text above the button; the same button retries | one control; no second "Try again" | candidate |
 | 2026-12-14 | Create key: new Idempotency-Key when the name changes | the body changed, so it's a new request. Cost: if the lost request did arrive, an extra key exists; it's in the list and can be revoked | candidate |
+| 2026-12-14 | Theme: set in `main.tsx`, not an inline script in `index.html` | reuses `initialTheme()` and its checks. Left: the blank page before the JS runs is still light | candidate |
 
 ## Questions for backend
 
@@ -125,4 +129,5 @@ Reported, not fixed: the backend is another team's. Each: what the frontend does
 
 - Generate `types.ts` from the contract and check it in CI. The types drifted from v1.4 to v1.7.0.
 - A data-fetching library (e.g. TanStack Query): `useKeys` re-implements cancel, cache and paging.
+- Theme: an inline script in `index.html` removes the light flash before the JS loads.
 - The rest of the `plan.md` backlog.
