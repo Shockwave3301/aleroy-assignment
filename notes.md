@@ -5,10 +5,17 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 
 ## DEV-103 · Flaky e2e: keys search
 
-- Cause:
-- How found:
-- Where the ticket was wrong:
-- How checked:
+- Cause: `useKeys` applied every `/v1/keys` response in arrival order (mock delay 60–300 ms).
+  - Search: a request per keystroke, none cancelled. Late `ingest-eu-1` (3 rows) replaced `ingest-eu-11` (1 row).
+  - First page: StrictMode loads it twice in dev. The late copy reset the list to 10 rows after "Load more".
+  - `loadMore`: appended pages of an old search; dropped renames made while it loaded.
+- Fix (`use-keys.ts`): one `AbortController` per search or reload, aborted on cleanup. `loadMore` shares its signal
+  and appends with a functional update. Handlers check `signal.aborted`: abort mid-body makes `request()` return `null`.
+- How found: read `use-keys.ts` and the mock latency; the failures matched (`flake-runs.md`).
+- Where the ticket was wrong: not slow CI. A timeout or retry hides a bug users hit when typing fast.
+- How checked (`flake-runs.md`):
+  - New regression test holds the `ingest-eu-1` response with `page.route`: 20/20 failed before, 20/20 passed after.
+  - Both flaky tests, 30 runs per brand: 12/120 failed before, 0/120 after.
 
 ## DEV-101 · Admin can't create an API key
 
@@ -35,6 +42,8 @@ AI mistakes: `ai-log.md`. Flaky test numbers: `flake-runs.md`.
 | ---- | -------- | --- | -- |
 | 2026-12-13 | Order: DEV-103, DEV-101, DEV-102 | e2e unreliable until the race is fixed; DEV-101 adds types DEV-102 needs | candidate |
 | 2026-12-13 | New code follows the repo's style | consistent diff | candidate |
+| 2026-12-13 | DEV-103: run `keys.spec.ts` during the ticket (exception to AGENTS.md §0.3) | "before" numbers need the unfixed code | candidate |
+| 2026-12-13 | DEV-103: no debounce | aborting fixes correctness; debounce only saves requests | candidate |
 
 ## Questions for backend
 

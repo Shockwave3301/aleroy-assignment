@@ -13,10 +13,14 @@ Each time the AI (Claude Code) was wrong or corrected. Written when it happens. 
 4. **Wrote too much.** The `.md` files were wordy.
    Noticed: candidate. Done: writing rule in AGENTS.md §0.2; files rewritten.
 
+## 2026-12-13 · DEV-103
+
+1. **Notes broke the writing rule (§0.2).** Lines over 120 columns, failure details in both `notes.md` and
+   `flake-runs.md`, wordy sentences. Noticed: candidate asked. Done: trimmed both files and two code comments.
+
 ## Not yet verified
 
 Move to an entry above if wrong; delete once confirmed.
 
-- DEV-103 cause (stale responses + StrictMode). Not reproduced.
 - Tailwind v4 `hover:` applies only on hover devices. Not checked in the built CSS.
 - Mock answers `forbidden` when Admin sets a limit. Read in code, not seen in the app.

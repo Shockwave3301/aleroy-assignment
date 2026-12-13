@@ -28,7 +28,7 @@ Such ideas go to "What we would do next" in `notes.md`.
 **Trap:** "slow CI, add a timeout or a retry". The test is right; the app has a race.
 Timeouts and retries hide a bug users also hit.
 
-**Cause (not yet confirmed):**
+**Cause (confirmed, see `notes.md`):**
 - `useKeys` sends a request per keystroke and never drops old ones. Mock delay is
   random (60–300 ms), so an old response ("ingest-eu-1") can overwrite a new one ("ingest-eu-11").
 - StrictMode runs the first effect twice in dev. A late second response can reset
@@ -37,12 +37,12 @@ Timeouts and retries hide a bug users also hit.
   of an old search can be appended to a new one.
 
 **Steps:**
-- [ ] Measure: `npx playwright test e2e/keys.spec.ts --repeat-each=30`. Record in `flake-runs.md`.
-- [ ] Regression test first: `page.route` delays an older search response. Must fail now. Record it.
-- [ ] Abort the old request in the effect cleanup (`AbortController`; `request()` takes `signal`).
-- [ ] `loadMore`: drop the result if the search changed or a reload started; functional state update.
-- [ ] No timeouts, retries or test changes. No debounce (not needed for correctness).
-- [ ] Verify: regression test passes, 30 repeats pass on both brands. Record; fill in `notes.md`.
+- [x] Measure: `npx playwright test e2e/keys.spec.ts --repeat-each=30`. Record in `flake-runs.md`.
+- [x] Regression test first: `page.route` delays an older search response. Must fail now. Record it.
+- [x] Abort the old request in the effect cleanup (`AbortController`; `request()` takes `signal`).
+- [x] `loadMore`: drop the result if the search changed or a reload started; functional state update.
+- [x] No timeouts, retries or test changes. No debounce (not needed for correctness).
+- [x] Verify: regression test passes, 30 repeats pass on both brands. Record; fill in `notes.md`.
 
 ---
 
