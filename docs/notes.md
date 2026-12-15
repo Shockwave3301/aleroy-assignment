@@ -74,7 +74,7 @@ and with none. Also Billing as Admin. It runs in the final `npm run check`.
 
 **Where the ticket was wrong:**
 
-- "Per day or per month": the contract has a monthly limit only.
+- "Per day or per month": the contract has a monthly limit only. That is a backend gap (backend question 9).
 - "The API is ready": `types.ts` didn't have the fields, and the mock is different from the contract
   (backend questions 1–3).
 
@@ -193,7 +193,7 @@ That is why we send only the changed fields.
 | 2026-12-13 | DEV-103: run `keys.spec.ts` during the ticket (an exception to AGENTS.md §0.3) | The "before" numbers need the code without the fix. | Shakhbulat |
 | 2026-12-13 | DEV-103: no debounce | The abort makes the result correct. A debounce only saves requests. | Shakhbulat |
 | 2026-12-13 | DEV-101: check `permissions` only, no brand flag | The contract forbids role ids. The session says what the user can do. | Shakhbulat |
-| 2026-12-13 | DEV-102: monthly limit only. Ask product about "daily". | The contract has `monthly_limit_nano` only. | Shakhbulat |
+| 2026-12-13 | DEV-102: monthly limit only. Ask product about "daily" (replaced on 2026-12-14, see below). | The contract has `monthly_limit_nano` only. | Shakhbulat |
 | 2026-12-13 | DEV-102: every user with `keys_update` sees the limit field. `forbidden` shows under it. | The contract says `keys_update` covers limits. | Shakhbulat |
 | 2026-12-13 | DEV-102: Brickyard hides the field and the columns | The ticket says Polarfox only. | Shakhbulat |
 | 2026-12-13 | DEV-102: "Rename" becomes "Edit" on both brands | The dialog now edits more than the name. No brand branch. | Shakhbulat |
@@ -206,6 +206,7 @@ That is why we send only the changed fields.
 | 2026-12-14 | Blocked storage: a `try` in `use-theme.ts`, like `getDemoUserId` | The smallest change. The other option: one storage helper in `src/lib` for the theme and the demo user. | Shakhbulat |
 | 2026-12-14 | Backlog P2: fix 4 items, list the rest in "What we would do next" | The README prefers less work that is verified. The 4 items are visible to users or a permission gap. | Shakhbulat |
 | 2026-12-14 | Sidebar: wrap the console name, don't make the sidebar wider | Wrapping works for a name of any length. A wider sidebar fits only this name. | Shakhbulat |
+| 2026-12-14 | DEV-102: daily limits are a backend gap, not a product question | The ticket requires a limit per day or per month. The API has monthly only, so backend must add daily (backend question 9). | Shakhbulat |
 
 ## Questions for backend
 
@@ -244,12 +245,15 @@ Each question says what the frontend does now, and what changes after an answer.
    A key created between two pages moves the list: page 2 repeats the last row of page 1, and the new key is on no page.
    - Now: Load more skips keys that are already in the list. The new key shows after a reload.
    - After, with a stable cursor (for example, the last `created_at` + `id`): no frontend change.
+9. **Daily spend limits are missing.** The ticket requires a limit per day or per month.
+   The contract has a monthly limit only (`monthly_limit_nano`).
+   - Now: the console offers a monthly limit only.
+   - After: backend adds a daily limit to `ApiKey` and `UpdateKeyRequest`. We add it to the Edit dialog and the keys table.
 
 ## Questions for product
 
-1. The ticket asks for daily or monthly limits. The API has monthly only. Do we need daily limits?
-2. Should Brickyard show "Spent this month" before it turns on limits?
-3. What should the console show when a key is near its limit, or reaches it?
+1. Should Brickyard show "Spent this month" before it turns on limits?
+2. What should the console show when a key is near its limit, or reaches it?
 
 ---
 
